@@ -554,14 +554,20 @@ fn load_pots(out: &mut Vec<(u16, u8)>, world: &World, pos: SectionPos) {
     out.sort_unstable_by_key(|(cell, _)| *cell);
 }
 
+pub(crate) enum SnapshotResult {
+    MissingNeighbours,
+    Empty,
+    Ready(SectionSnapshot),
+}
+
 fn columns_around<'a>(
     world: &'a World,
     pos: ColumnPos,
-    center: &'a Column,
+    center: Option<&'a Column>,
 ) -> [Option<&'a Column>; 9] {
     std::array::from_fn(|slot| {
         if slot == 4 {
-            return Some(center);
+            return center;
         }
         let slot = slot as i32;
         world.column(ColumnPos {
@@ -571,15 +577,27 @@ fn columns_around<'a>(
     })
 }
 
-pub fn snapshot_section(world: &World, pos: SectionPos) -> Option<SectionSnapshot> {
-    let center_y = usize::try_from(pos.y).ok()?;
-    let center_column = world.column(ColumnPos { x: pos.x, z: pos.z })?;
-    let center = center_column
-        .sections
-        .get(center_y)?
-        .as_ref()
-        .filter(|section| !section.is_empty())?;
-    let columns = columns_around(world, ColumnPos { x: pos.x, z: pos.z }, center_column);
+pub(crate) fn snapshot_section_for_queue(
+    world: &World,
+    pos: SectionPos,
+    require_neighbours: bool,
+) -> SnapshotResult {
+    let column_pos = ColumnPos { x: pos.x, z: pos.z };
+    let center_column = world.column(column_pos);
+    let columns = columns_around(world, column_pos, center_column);
+    if require_neighbours && columns.iter().any(Option::is_none) {
+        return SnapshotResult::MissingNeighbours;
+    }
+    let Some(center_y) = usize::try_from(pos.y).ok() else {
+        return SnapshotResult::Empty;
+    };
+    let Some(center) = columns[4]
+        .and_then(|column| column.sections.get(center_y))
+        .and_then(Option::as_ref)
+        .filter(|section| !section.is_empty())
+    else {
+        return SnapshotResult::Empty;
+    };
     let around = std::array::from_fn(|slot| {
         if slot == 13 {
             return Some(center.clone());
@@ -594,7 +612,7 @@ pub fn snapshot_section(world: &World, pos: SectionPos) -> Option<SectionSnapsho
     let mut pots = Vec::new();
     load_pots(&mut pots, world, pos);
     let shaded = shaded_border(world, pos, &around);
-    Some(SectionSnapshot {
+    SnapshotResult::Ready(SectionSnapshot {
         pos,
         around,
         outside: world.default_sky_light() << 4,
@@ -602,6 +620,13 @@ pub fn snapshot_section(world: &World, pos: SectionPos) -> Option<SectionSnapsho
         biomes,
         pots,
     })
+}
+
+pub fn snapshot_section(world: &World, pos: SectionPos) -> Option<SectionSnapshot> {
+    match snapshot_section_for_queue(world, pos, false) {
+        SnapshotResult::Ready(snapshot) => Some(snapshot),
+        SnapshotResult::MissingNeighbours | SnapshotResult::Empty => None,
+    }
 }
 
 /// The border cells inside absent sections, lit like the real client lights them. `None` when
