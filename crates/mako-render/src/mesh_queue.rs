@@ -516,8 +516,8 @@ mod tests {
         done.lock()
             .unwrap_or_else(PoisonError::into_inner)
             .push_back(Outcome {
-            epoch: 1,
-            pos: pos(3),
+                epoch: 1,
+                pos: pos(3),
                 mesh: heavy_mesh(4),
             });
         let mut queue = MeshQueue::default();
