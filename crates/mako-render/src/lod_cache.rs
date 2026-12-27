@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
@@ -133,7 +133,7 @@ struct Shared {
 
 pub struct LodWorkers {
     shared: Arc<Shared>,
-    results: Receiver<(TileKey, TileMesh)>,
+    results: Option<Receiver<(TileKey, TileMesh)>>,
     threads: Vec<JoinHandle<()>>,
 }
 
@@ -149,7 +149,8 @@ impl LodWorkers {
             build_nanos: AtomicU64::new(0),
             built: AtomicU64::new(0),
         });
-        let (sender, results) = channel();
+        // Keep completed meshes bounded if the render thread pauses or falls behind.
+        let (sender, results) = sync_channel(threads.max(1) * 2);
         let threads = (0..threads.max(1))
             .filter_map(|index| {
                 let shared = shared.clone();
@@ -167,7 +168,7 @@ impl LodWorkers {
             .collect();
         Self {
             shared,
-            results,
+            results: Some(results),
             threads,
         }
     }
@@ -185,11 +186,13 @@ impl LodWorkers {
     }
 
     pub fn take(&self, limit: usize) -> Vec<(TileKey, TileMesh)> {
-        self.results.try_iter().take(limit).collect()
+        self.results
+            .as_ref()
+            .map_or_else(Vec::new, |results| results.try_iter().take(limit).collect())
     }
 
     pub fn wait_for(&self, timeout: Duration) -> Option<(TileKey, TileMesh)> {
-        self.results.recv_timeout(timeout).ok()
+        self.results.as_ref()?.recv_timeout(timeout).ok()
     }
 
     pub fn idle(&self) -> bool {
@@ -215,6 +218,8 @@ impl Drop for LodWorkers {
             queue.pending.clear();
         }
         self.shared.wake.notify_all();
+        // Closing the receiver unblocks workers waiting to send into the bounded channel.
+        self.results.take();
         for thread in self.threads.drain(..) {
             let _ = thread.join();
         }
@@ -225,7 +230,7 @@ fn run_worker(
     shared: &Shared,
     source: &dyn SurfaceSource,
     palette: Option<&LodPalette>,
-    sender: &Sender<(TileKey, TileMesh)>,
+    sender: &SyncSender<(TileKey, TileMesh)>,
 ) {
     loop {
         let key = {
