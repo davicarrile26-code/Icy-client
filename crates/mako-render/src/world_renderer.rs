@@ -160,6 +160,7 @@ fn region_reach_at(region: (i32, i32), eye_x: i64, eye_z: i64, chunks: Option<u3
     }
 }
 
+#[cfg(test)]
 fn region_reach(region: (i32, i32), eye: Vec3, chunks: Option<u32>) -> Reach {
     let eye_x = (eye.x / SECTION_EXTENT).floor() as i64;
     let eye_z = (eye.z / SECTION_EXTENT).floor() as i64;
