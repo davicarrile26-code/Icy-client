@@ -24,7 +24,7 @@ struct Entry {
 #[derive(Default)]
 pub struct RamStore {
     entries: FxHashMap<(i32, i32), Entry>,
-    order: BTreeMap<u64, (i32, i32)>,
+    order: BTreeMap<(u64, (i32, i32)), ()>,
     bytes: usize,
     cap: usize,
     hits: u64,
@@ -48,7 +48,7 @@ impl RamStore {
             self.remove(pos);
         }
         self.bytes += data.len();
-        self.order.insert(seq, pos);
+        self.order.insert((seq, pos), ());
         self.entries.insert(pos, Entry { seq, data });
         self.trim();
     }
@@ -73,14 +73,14 @@ impl RamStore {
 
     fn remove(&mut self, pos: (i32, i32)) -> Option<Box<[u8]>> {
         let entry = self.entries.remove(&pos)?;
-        self.order.remove(&entry.seq);
+        self.order.remove(&(entry.seq, pos));
         self.bytes -= entry.data.len();
         Some(entry.data)
     }
 
     fn trim(&mut self) {
         while self.bytes > self.cap {
-            let Some((_, pos)) = self.order.pop_first() else {
+            let Some(((_, pos), ())) = self.order.pop_first() else {
                 break;
             };
             if let Some(entry) = self.entries.remove(&pos) {
@@ -193,6 +193,18 @@ mod tests {
                 misses: 2
             }
         );
+    }
+
+    #[test]
+    fn equal_sequences_at_different_positions_keep_separate_eviction_entries() {
+        let mut store = RamStore::default();
+        store.set_cap(6);
+        store.put((0, 0), 1, vec![0; 5].into());
+        store.put((1, 0), 1, vec![1; 5].into());
+        assert_eq!(store.stats().columns, 1);
+        assert_eq!(store.stats().bytes, 5);
+        assert!(store.take((0, 0), 1).is_some());
+        assert!(store.take((1, 0), 1).is_none());
     }
 
     #[test]
