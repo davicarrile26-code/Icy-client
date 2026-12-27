@@ -559,7 +559,7 @@ fn columns_around(world: &World, pos: ColumnPos) -> [Option<&Column>; 9] {
         let slot = slot as i32;
         world.column(ColumnPos {
             x: pos.x + slot % 3 - 1,
-            z: pos.z + slot / 3 - 1,
+            z: pos.z + slot / 3 % 3 - 1,
         })
     })
 }
