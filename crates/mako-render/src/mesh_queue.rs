@@ -15,7 +15,6 @@ use crate::world_renderer::WorldRenderer;
 
 const IN_FLIGHT_PER_WORKER: usize = 32;
 pub const UPLOAD_BYTES_PER_FRAME: usize = 1 << 20;
-const MAX_WORKERS: usize = 8;
 const PARK_TIMEOUT: Duration = Duration::from_millis(250);
 const SUBMIT_BUDGET: Duration = Duration::from_micros(1500);
 const NEAR_FIRST: i32 = 12;
@@ -54,7 +53,7 @@ pub fn set_worker_limit(limit: usize) {
 }
 
 fn hardware_workers() -> usize {
-    mako_sysmem::background::budget().min(MAX_WORKERS)
+    mako_sysmem::background::budget()
 }
 
 pub fn mesh_worker_count() -> usize {
@@ -515,7 +514,7 @@ mod tests {
         let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
         let workers = mesh_worker_count();
         assert!(workers >= 1);
-        assert!(workers <= 8);
+        assert!(workers <= mako_sysmem::background::budget());
         if cores >= 2 {
             assert!(workers < cores);
         }
