@@ -304,6 +304,7 @@ impl MeshQueue {
                                 if worker_epoch.load(Ordering::Acquire) == epoch {
                                     completed.push_back(Outcome { epoch, pos, mesh });
                                 } else {
+                                    drop(completed);
                                     drop(mesh);
                                 }
                             }
@@ -512,11 +513,13 @@ mod tests {
     #[test]
     fn stale_results_do_not_clear_current_epoch_in_flight_work() {
         let done: Mailbox = Arc::default();
-        done.lock().unwrap().push_back(Outcome {
+        done.lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push_back(Outcome {
             epoch: 1,
             pos: pos(3),
-            mesh: heavy_mesh(4),
-        });
+                mesh: heavy_mesh(4),
+            });
         let mut queue = MeshQueue::default();
         queue.epoch = 2;
         queue.in_flight.insert(pos(3));
