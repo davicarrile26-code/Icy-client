@@ -540,7 +540,7 @@ pub struct SectionSnapshot {
 
 fn load_pots(out: &mut Vec<(u16, u8)>, world: &World, pos: SectionPos) {
     let size = SECTION_SIZE as i32;
-    for (at, contents) in world.tiles.flower_pots() {
+    for (at, contents) in world.tiles.flower_pots_in_column(ColumnPos { x: pos.x, z: pos.z }) {
         let local = [
             at[0] - pos.x * size,
             at[1] - pos.y * size,
