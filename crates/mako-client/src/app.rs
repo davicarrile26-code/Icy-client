@@ -2845,7 +2845,7 @@ impl App {
         self.tab_completion.reset();
         self.containers.reset();
         self.container_shown = false;
-        teardown::drop_later(std::mem::replace(&mut self.world, World::new()));
+        teardown::drop_world_later(std::mem::replace(&mut self.world, World::new()));
         self.mesh_queue.clear();
         self.sim = Sim::new();
         self.cinematic = Default::default();
