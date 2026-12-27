@@ -13,6 +13,7 @@ pub fn drop_world_later<T: Send + 'static>(value: T) {
     let spawned = std::thread::Builder::new()
         .name("mako-world-teardown".into())
         .spawn(move || {
+            mako_sysmem::background::lower_current_thread();
             drop(value);
             mako_sysmem::release_freed_memory();
         });
