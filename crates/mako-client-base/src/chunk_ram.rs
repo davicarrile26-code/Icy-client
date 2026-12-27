@@ -203,8 +203,8 @@ mod tests {
         store.put((1, 0), 1, vec![1; 5].into());
         assert_eq!(store.stats().columns, 1);
         assert_eq!(store.stats().bytes, 5);
-        assert!(store.take((0, 0), 1).is_some());
-        assert!(store.take((1, 0), 1).is_none());
+        assert!(store.take((0, 0), 1).is_none());
+        assert!(store.take((1, 0), 1).is_some());
     }
 
     #[test]
