@@ -13,12 +13,12 @@ const FILES: [(&str, &[u8]); 4] = [
         include_bytes!("../../../docs/images/wallpapers/graphite.webp"),
     ),
     (
-        "sakura",
-        include_bytes!("../../../docs/images/wallpapers/sakura.webp"),
-    ),
-    (
         "autumn",
         include_bytes!("../../../docs/images/wallpapers/autumn.webp"),
+    ),
+    (
+        "sakura",
+        include_bytes!("../../../docs/images/wallpapers/sakura.webp"),
     ),
     (
         "winter",
@@ -278,7 +278,7 @@ mod tests {
             assert!(width >= 1280 && height >= 720, "{key} {width}x{height}");
         }
         assert_eq!(FILES.len(), mako_mods::WALLPAPERS.len());
-        let picture = decode("graphite").unwrap();
+        let picture = decode("ender").unwrap();
         assert!(picture.size.0 <= MAX_WIDTH, "{:?}", picture.size);
         assert_eq!(
             picture.rgba.len(),
