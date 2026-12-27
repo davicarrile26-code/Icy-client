@@ -1439,6 +1439,25 @@ mod tests {
     }
 
     #[test]
+    fn snapshot_uses_the_correct_nine_neighbour_columns() {
+        let mut w = world();
+        for z in -1..=1 {
+            for x in -1..=1 {
+                let id = ((z + 1) * 3 + x + 1) as u16 + 1;
+                w.set_block(x * 16 + 1, 1, z * 16 + 1, BlockState::new(id, 0));
+            }
+        }
+        let snapshot = snapshot_section(&w, SectionPos { x: 0, y: 0, z: 0 }).unwrap();
+        for slot in 9..18 {
+            let x = slot % 3;
+            let z = slot / 3 % 3;
+            let id = (z * 3 + x + 1) as u16;
+            let section = snapshot.around[slot].as_ref().unwrap();
+            assert_eq!(section.get(1, 1, 1), BlockState::new(id, 0));
+        }
+    }
+
+    #[test]
     fn empty_and_missing_sections_give_empty_mesh() {
         let w = world();
         assert!(mesh(&w, 0, 0, 0).is_empty());
