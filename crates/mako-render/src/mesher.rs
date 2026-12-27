@@ -551,6 +551,7 @@ fn load_pots(out: &mut Vec<(u16, u8)>, world: &World, pos: SectionPos) {
             out.push((cell as u16, contents));
         }
     }
+    out.sort_unstable_by_key(|(cell, _)| *cell);
 }
 
 pub fn snapshot_section(world: &World, pos: SectionPos) -> Option<SectionSnapshot> {
@@ -852,9 +853,8 @@ impl Mesher {
                                 section.z * SECTION_SIZE as i32 + z as i32,
                             ];
                             let model = set.resolve(state, world_pos, neighbour, || {
-                                pots.iter()
-                                    .find(|(cell, _)| usize::from(*cell) == i)
-                                    .map_or(0, |(_, contents)| *contents)
+                                pots.binary_search_by_key(&(i as u16), |(cell, _)| *cell)
+                                    .map_or(0, |index| pots[index].1)
                             });
                             if let Some(model) = model {
                                 let pass = if model.translucent {
