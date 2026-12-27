@@ -427,16 +427,18 @@ impl MeshQueue {
                 taken.push((pos, forced));
                 continue;
             }
-            let column = ColumnPos { x: pos.x, z: pos.z };
-            let loaded = *self
-                .neighbour_cache
-                .entry(column)
-                .or_insert_with(|| neighbours_loaded(world, column));
-            if !forced && !loaded {
-                if self.parked.insert(pos) {
-                    self.park_times.push_back((now, pos));
+            if !forced {
+                let column = ColumnPos { x: pos.x, z: pos.z };
+                let loaded = *self
+                    .neighbour_cache
+                    .entry(column)
+                    .or_insert_with(|| neighbours_loaded(world, column));
+                if !loaded {
+                    if self.parked.insert(pos) {
+                        self.park_times.push_back((now, pos));
+                    }
+                    continue;
                 }
-                continue;
             }
             let Some(snap) = snapshot_section(world, pos) else {
                 renderer.update_section(pos, SectionMesh::default());
