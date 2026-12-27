@@ -366,6 +366,18 @@ mod tests {
     }
 
     #[test]
+    fn dropping_workers_unblocks_a_full_result_channel() {
+        let workers = LodWorkers::spawn(Arc::new(Hills), None, 1);
+        workers.replace_queue((0..64).map(key).collect());
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while workers.built() < 3 && Instant::now() < deadline {
+            std::thread::yield_now();
+        }
+        assert!(workers.built() >= 3, "worker did not fill its result channel");
+        drop(workers);
+    }
+
+    #[test]
     fn workers_build_a_whole_plan_and_a_move_rebuilds_only_the_new_edge() {
         let config = LodConfig {
             chunks: 128,
