@@ -9,7 +9,10 @@ use std::time::{Duration, Instant};
 use glam::Vec3;
 use mako_world::{ColumnPos, SectionPos, World};
 
-use crate::mesher::{Mesher, SectionMesh, SectionSnapshot, TerrainSettings, snapshot_section};
+use crate::mesher::{
+    Mesher, SectionMesh, SectionSnapshot, SnapshotResult, TerrainSettings,
+    snapshot_section_for_queue,
+};
 use crate::vertex::PackedVertex;
 use crate::world_renderer::WorldRenderer;
 
@@ -78,7 +81,6 @@ pub struct MeshQueue {
     ready: Vec<(u32, SectionPos, SectionMesh)>,
     arrived: VecDeque<Outcome>,
     taken: Vec<(SectionPos, bool)>,
-    neighbour_cache: HashMap<ColumnPos, bool>,
     center: Option<[i32; 3]>,
     turns: u64,
     epoch: u64,
@@ -108,19 +110,6 @@ fn rank(center: [i32; 3], pos: SectionPos) -> u32 {
 
 fn entry(center: [i32; 3], pos: SectionPos, later: bool) -> Rank {
     Reverse((later, rank(center, pos), pos.x, pos.y, pos.z))
-}
-
-fn neighbours_loaded(world: &World, pos: ColumnPos) -> bool {
-    (-1..=1).all(|dz| {
-        (-1..=1).all(|dx| {
-            world
-                .column(ColumnPos {
-                    x: pos.x + dx,
-                    z: pos.z + dz,
-                })
-                .is_some()
-        })
-    })
 }
 
 impl MeshQueue {
@@ -415,7 +404,6 @@ impl MeshQueue {
         let busy = self.in_flight.len() + self.ready.len();
         let want = cap.saturating_sub(busy);
         let mut taken = std::mem::take(&mut self.taken);
-        self.neighbour_cache.clear();
         let epoch = self.epoch;
         let mut sent = 0;
         let started = Instant::now();
@@ -427,22 +415,18 @@ impl MeshQueue {
                 taken.push((pos, forced));
                 continue;
             }
-            if !forced {
-                let column = ColumnPos { x: pos.x, z: pos.z };
-                let loaded = *self
-                    .neighbour_cache
-                    .entry(column)
-                    .or_insert_with(|| neighbours_loaded(world, column));
-                if !loaded {
+            let snap = match snapshot_section_for_queue(world, pos, !forced) {
+                SnapshotResult::MissingNeighbours => {
                     if self.parked.insert(pos) {
                         self.park_times.push_back((now, pos));
                     }
                     continue;
                 }
-            }
-            let Some(snap) = snapshot_section(world, pos) else {
-                renderer.update_section(pos, SectionMesh::default());
-                continue;
+                SnapshotResult::Empty => {
+                    renderer.update_section(pos, SectionMesh::default());
+                    continue;
+                }
+                SnapshotResult::Ready(snapshot) => snapshot,
             };
             let job = Job::Mesh {
                 epoch,
@@ -533,15 +517,26 @@ mod tests {
     }
 
     #[test]
-    fn neighbour_loading_is_checked_per_column() {
+    fn non_forced_meshes_wait_for_all_neighbour_columns() {
         let mut world = World::new();
         for x in -1..=1 {
             for z in -1..=1 {
                 world.insert_column(ColumnPos { x, z }, Column::empty());
             }
         }
-        assert!(neighbours_loaded(&world, ColumnPos { x: 0, z: 0 }));
-        assert!(!neighbours_loaded(&world, ColumnPos { x: 1, z: 0 }));
+        world.set_block(1, 1, 1, BlockState::new(1, 0));
+        assert!(matches!(
+            snapshot_section_for_queue(&world, pos(0), true),
+            SnapshotResult::Ready(_)
+        ));
+        assert!(matches!(
+            snapshot_section_for_queue(&world, pos(1), true),
+            SnapshotResult::MissingNeighbours
+        ));
+        assert!(matches!(
+            snapshot_section_for_queue(&world, pos(1), false),
+            SnapshotResult::Empty
+        ));
     }
 
     #[test]
