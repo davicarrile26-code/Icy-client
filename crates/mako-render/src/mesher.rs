@@ -2,7 +2,7 @@ use mako_world::blocks::{RenderKind, RenderTables, StateRender, render_tables, t
 use mako_world::flow;
 use mako_world::light::{MAX_LIGHT, light_tables};
 use mako_world::model_state;
-use mako_world::{BlockState, ColumnPos, SECTION_SIZE, Section, SectionPos, World};
+use mako_world::{BlockState, Column, ColumnPos, SECTION_SIZE, Section, SectionPos, World};
 use rayon::prelude::*;
 
 use crate::biome_colors::{self, BiomeColors, ColumnNoise, Kind};
@@ -554,23 +554,35 @@ fn load_pots(out: &mut Vec<(u16, u8)>, world: &World, pos: SectionPos) {
     out.sort_unstable_by_key(|(cell, _)| *cell);
 }
 
+fn columns_around(world: &World, pos: ColumnPos) -> [Option<&Column>; 9] {
+    std::array::from_fn(|slot| {
+        let slot = slot as i32;
+        world.column(ColumnPos {
+            x: pos.x + slot % 3 - 1,
+            z: pos.z + slot / 3 - 1,
+        })
+    })
+}
+
 pub fn snapshot_section(world: &World, pos: SectionPos) -> Option<SectionSnapshot> {
-    let center = world.section(pos).filter(|section| !section.is_empty())?;
+    let columns = columns_around(world, ColumnPos { x: pos.x, z: pos.z });
+    let center_y = usize::try_from(pos.y).ok()?;
+    let center = columns[4]?
+        .sections
+        .get(center_y)?
+        .as_ref()
+        .filter(|section| !section.is_empty())?;
     let around = std::array::from_fn(|slot| {
         if slot == 13 {
             return Some(center.clone());
         }
         let slot = slot as i32;
-        world
-            .section(SectionPos {
-                x: pos.x + slot % 3 - 1,
-                y: pos.y + slot / 9 - 1,
-                z: pos.z + slot / 3 % 3 - 1,
-            })
-            .cloned()
+        let column = columns[((slot / 3 % 3) * 3 + slot % 3) as usize]?;
+        let y = usize::try_from(pos.y + slot / 9 - 1).ok()?;
+        column.sections.get(y)?.clone()
     });
     let mut biomes = Box::new([mako_world::biome::PLAINS; BIOME_PAD * BIOME_PAD]);
-    load_biomes(&mut biomes, world, pos);
+    load_biomes(&mut biomes, &columns);
     let mut pots = Vec::new();
     load_pots(&mut pots, world, pos);
     let shaded = shaded_border(world, pos, &around);
@@ -631,18 +643,8 @@ fn shaded_border(
     map
 }
 
-fn load_biomes(out: &mut [u8; BIOME_PAD * BIOME_PAD], world: &World, pos: SectionPos) {
-    let mut around: [Option<&[u8; 256]>; 9] = [None; 9];
-    for dz in -1..=1i32 {
-        for dx in -1..=1i32 {
-            around[((dz + 1) * 3 + dx + 1) as usize] = world
-                .column(ColumnPos {
-                    x: pos.x + dx,
-                    z: pos.z + dz,
-                })
-                .and_then(|column| column.biomes.as_deref());
-        }
-    }
+fn load_biomes(out: &mut [u8; BIOME_PAD * BIOME_PAD], columns: &[Option<&Column>; 9]) {
+    let around = columns.map(|column| column.and_then(|column| column.biomes.as_deref()));
     let side = |a: usize| match a {
         0 => (0usize, SECTION_SIZE - 1),
         a if a > SECTION_SIZE => (2, 0),
