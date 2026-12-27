@@ -99,15 +99,19 @@ pub fn cap_bytes(setting_mib: u32, total_memory: Option<u64>) -> usize {
 }
 
 pub fn pack(column: &Column) -> Box<[u8]> {
+    let non_empty = column
+        .sections
+        .iter()
+        .filter(|section| section.as_ref().is_some_and(|section| !section.is_empty()))
+        .count();
     let mut mask = 0u16;
-    let mut raw = Vec::new();
+    let mut raw = Vec::with_capacity(2 + non_empty * SECTION_BYTES);
     raw.extend_from_slice(&mask.to_le_bytes());
     for (y, section) in column.sections.iter().enumerate() {
         let Some(section) = section.as_ref().filter(|section| !section.is_empty()) else {
             continue;
         };
         mask |= 1 << y;
-        raw.reserve(SECTION_BYTES);
         for state in section.blocks() {
             raw.extend_from_slice(&state.0.to_le_bytes());
         }
