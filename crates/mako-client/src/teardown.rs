@@ -7,7 +7,6 @@ pub fn drop_later<T: Send + 'static>(value: T) {
     }
 }
 
-
 /// Drops a large world off the main thread, then returns its freed allocator pages.
 pub fn drop_world_later<T: Send + 'static>(value: T) {
     let spawned = std::thread::Builder::new()
