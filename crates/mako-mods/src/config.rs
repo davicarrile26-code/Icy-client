@@ -168,11 +168,11 @@ pub enum MenuTheme {
 }
 
 impl MenuTheme {
-    pub const ALL: [Self; 4] = [Self::Default, Self::Sakura, Self::Autumn, Self::Winter];
+    pub const ALL: [Self; 4] = [Self::Default, Self::Autumn, Self::Sakura, Self::Winter];
 
     pub const fn name(self) -> &'static str {
         match self {
-            Self::Default => "Default",
+            Self::Default => "Ender",
             Self::Sakura => "Sakura",
             Self::Autumn => "Autumn",
             Self::Winter => "Winter",
@@ -181,7 +181,7 @@ impl MenuTheme {
 
     pub const fn wallpaper(self) -> &'static str {
         match self {
-            Self::Default => "graphite",
+            Self::Default => "ender",
             Self::Sakura => "sakura",
             Self::Autumn => "autumn",
             Self::Winter => "winter",
@@ -208,9 +208,9 @@ impl ButtonStyle {
 }
 
 pub const WALLPAPERS: [(&str, &str); 4] = [
-    ("graphite", "Graphite"),
-    ("sakura", "Sakura"),
+    ("ender", "Ender"),
     ("autumn", "Autumn"),
+    ("sakura", "Sakura"),
     ("winter", "Winter"),
 ];
 
@@ -258,6 +258,8 @@ impl Wallpaper {
             "theme" => Some(Self::Theme),
             "none" => Some(Self::Off),
             "panorama" => Some(Self::Panorama),
+            // Keep old Mako configurations working after replacing Graphite with Ender.
+            "graphite" => Some(Self::Picture(0)),
             _ => WALLPAPERS
                 .iter()
                 .position(|(k, _)| *k == key)
@@ -1085,15 +1087,17 @@ mod tests {
     fn wallpapers_follow_the_theme_and_map_to_indices() {
         assert_eq!(
             Wallpaper::Theme.picture(MenuTheme::Default),
-            Some("graphite")
+            Some("ender")
         );
         assert_eq!(Wallpaper::Theme.picture(MenuTheme::Sakura), Some("sakura"));
         assert_eq!(Wallpaper::Theme.picture(MenuTheme::Autumn), Some("autumn"));
         assert_eq!(Wallpaper::Theme.picture(MenuTheme::Winter), Some("winter"));
         assert_eq!(Wallpaper::Off.picture(MenuTheme::Sakura), None);
-        let graphite = Wallpaper::from_key("graphite").unwrap();
-        assert_eq!(graphite.picture(MenuTheme::Sakura), Some("graphite"));
-        assert_eq!(graphite.label(), "Graphite");
+        let ender = Wallpaper::from_key("ender").unwrap();
+        assert_eq!(ender.picture(MenuTheme::Sakura), Some("ender"));
+        assert_eq!(ender.label(), "Ender");
+        let legacy_graphite = Wallpaper::from_key("graphite").unwrap();
+        assert_eq!(legacy_graphite.label(), "Ender");
         assert_eq!(
             Wallpaper::from_index(Wallpaper::COUNT - 1),
             Wallpaper::Picture(3)
