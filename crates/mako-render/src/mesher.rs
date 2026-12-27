@@ -534,7 +534,7 @@ pub struct SectionSnapshot {
     /// Light of the border cells that lie in sections that were never sent, when a block
     /// above them shades them (see `World::absent_section_sky`).
     shaded: Option<Box<[u8; PAD_VOLUME]>>,
-    biomes: Box<[u8; BIOME_PAD * BIOME_PAD]>,
+    biomes: [u8; BIOME_PAD * BIOME_PAD],
     pots: Vec<(u16, u8)>,
 }
 
@@ -592,7 +592,7 @@ fn build_snapshot(
         let y = usize::try_from(pos.y + slot / 9 - 1).ok()?;
         column.sections.get(y)?.clone()
     });
-    let mut biomes = Box::new([mako_world::biome::PLAINS; BIOME_PAD * BIOME_PAD]);
+    let mut biomes = [mako_world::biome::PLAINS; BIOME_PAD * BIOME_PAD];
     load_biomes(&mut biomes, &columns);
     let mut pots = Vec::new();
     load_pots(&mut pots, world, pos);
