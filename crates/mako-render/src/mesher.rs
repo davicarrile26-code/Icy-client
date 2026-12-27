@@ -644,7 +644,7 @@ fn shaded_border(
 }
 
 fn load_biomes(out: &mut [u8; BIOME_PAD * BIOME_PAD], columns: &[Option<&Column>; 9]) {
-    let around = columns.map(|column| column.and_then(|column| column.biomes.as_deref()));
+    let around = std::array::from_fn(|i| columns[i].and_then(|column| column.biomes.as_deref()));
     let side = |a: usize| match a {
         0 => (0usize, SECTION_SIZE - 1),
         a if a > SECTION_SIZE => (2, 0),
