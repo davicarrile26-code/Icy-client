@@ -205,6 +205,26 @@ impl Tiles {
         })
     }
 
+    /// Flower pots belonging to one chunk column, using the existing column index.
+    pub fn flower_pots_in_column(
+        &self,
+        pos: ColumnPos,
+    ) -> impl Iterator<Item = ([i32; 3], u8)> + '_ {
+        self.by_column
+            .get(&pos)
+            .into_iter()
+            .flatten()
+            .filter_map(|at| {
+                let tile = self.tiles.get(at)?;
+                match tile.data {
+                    TileData::FlowerPot { contents } if tile.kind == TileKind::FlowerPot => {
+                        Some((*at, contents))
+                    }
+                    _ => None,
+                }
+            })
+    }
+
     pub fn lid(&self, at: [i32; 3]) -> Option<&Lid> {
         self.lids.get(&at)
     }
