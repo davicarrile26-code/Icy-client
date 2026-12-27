@@ -616,6 +616,32 @@ mod tests {
     }
 
     #[test]
+    fn flower_pots_are_scoped_to_their_chunk_column() {
+        let mut tiles = Tiles::default();
+        let a = [17, 64, -3];
+        let b = [18, 64, -3];
+        let other = [-1, 64, 0];
+        tiles.set_block(a, BlockState::new(FLOWER_POT, 0));
+        tiles.set_data(a, TileData::FlowerPot { contents: 4 });
+        tiles.set_block(b, BlockState::new(FLOWER_POT, 0));
+        tiles.set_data(b, TileData::FlowerPot { contents: 7 });
+        tiles.set_block(other, BlockState::new(FLOWER_POT, 0));
+        tiles.set_data(other, TileData::FlowerPot { contents: 9 });
+
+        let mut found: Vec<_> = tiles
+            .flower_pots_in_column(ColumnPos { x: 1, z: -1 })
+            .collect();
+        found.sort_unstable_by_key(|(at, _)| *at);
+        assert_eq!(found, vec![(a, 4), (b, 7)]);
+        assert_eq!(
+            tiles
+                .flower_pots_in_column(ColumnPos { x: -1, z: 0 })
+                .collect::<Vec<_>>(),
+            vec![(other, 9)]
+        );
+    }
+
+    #[test]
     fn column_index_stays_consistent_across_updates_and_clear() {
         let mut tiles = Tiles::default();
         let a = [17, 64, -3];
