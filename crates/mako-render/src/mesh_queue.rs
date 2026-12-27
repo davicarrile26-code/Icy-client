@@ -250,7 +250,8 @@ impl MeshQueue {
         if self.jobs.is_some() {
             return;
         }
-        let n = hardware_workers();
+        // Keep the actual worker pool consistent with the configured queue budget.
+        let n = mesh_worker_count();
         let (job_tx, job_rx) = mpsc::channel();
         let done: Mailbox = Arc::default();
         let job_rx = Arc::new(Mutex::new(job_rx));
