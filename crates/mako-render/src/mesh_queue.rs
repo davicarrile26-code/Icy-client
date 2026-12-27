@@ -78,6 +78,7 @@ pub struct MeshQueue {
     ready: Vec<(u32, SectionPos, SectionMesh)>,
     arrived: VecDeque<Outcome>,
     taken: Vec<(SectionPos, bool)>,
+    neighbour_cache: HashMap<ColumnPos, bool>,
     center: Option<[i32; 3]>,
     turns: u64,
     epoch: u64,
@@ -109,7 +110,7 @@ fn entry(center: [i32; 3], pos: SectionPos, later: bool) -> Rank {
     Reverse((later, rank(center, pos), pos.x, pos.y, pos.z))
 }
 
-fn neighbours_loaded(world: &World, pos: SectionPos) -> bool {
+fn neighbours_loaded(world: &World, pos: ColumnPos) -> bool {
     (-1..=1).all(|dz| {
         (-1..=1).all(|dx| {
             world
@@ -414,6 +415,7 @@ impl MeshQueue {
         let busy = self.in_flight.len() + self.ready.len();
         let want = cap.saturating_sub(busy);
         let mut taken = std::mem::take(&mut self.taken);
+        self.neighbour_cache.clear();
         let epoch = self.epoch;
         let mut sent = 0;
         let started = Instant::now();
@@ -425,7 +427,12 @@ impl MeshQueue {
                 taken.push((pos, forced));
                 continue;
             }
-            if !forced && !neighbours_loaded(world, pos) {
+            let column = ColumnPos { x: pos.x, z: pos.z };
+            let loaded = *self
+                .neighbour_cache
+                .entry(column)
+                .or_insert_with(|| neighbours_loaded(world, column));
+            if !forced && !loaded {
                 if self.parked.insert(pos) {
                     self.park_times.push_back((now, pos));
                 }
@@ -521,6 +528,18 @@ mod tests {
 
     fn pos(x: i32) -> SectionPos {
         SectionPos { x, y: 0, z: 0 }
+    }
+
+    #[test]
+    fn neighbour_loading_is_checked_per_column() {
+        let mut world = World::new();
+        for x in -1..=1 {
+            for z in -1..=1 {
+                world.insert_column(ColumnPos { x, z }, Column::empty());
+            }
+        }
+        assert!(neighbours_loaded(&world, ColumnPos { x: 0, z: 0 }));
+        assert!(!neighbours_loaded(&world, ColumnPos { x: 1, z: 0 }));
     }
 
     #[test]
