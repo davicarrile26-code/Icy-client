@@ -7,6 +7,20 @@ pub fn drop_later<T: Send + 'static>(value: T) {
     }
 }
 
+
+/// Drops a large world off the main thread, then returns its freed allocator pages.
+pub fn drop_world_later<T: Send + 'static>(value: T) {
+    let spawned = std::thread::Builder::new()
+        .name("mako-world-teardown".into())
+        .spawn(move || {
+            drop(value);
+            mako_sysmem::release_freed_memory();
+        });
+    if let Err(error) = spawned {
+        log::warn!("cannot start a world teardown thread, dropping in place: {error}");
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::mpsc::{Receiver, Sender, channel};
