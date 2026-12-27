@@ -13,7 +13,8 @@ use crate::mesher::{Mesher, SectionMesh, SectionSnapshot, TerrainSettings, snaps
 use crate::vertex::PackedVertex;
 use crate::world_renderer::WorldRenderer;
 
-const IN_FLIGHT_PER_WORKER: usize = 32;
+// Keep a short pipeline so slow uploads cannot retain hundreds of large section meshes.
+const IN_FLIGHT_PER_WORKER: usize = 8;
 const MAX_WORKERS: usize = 8;
 pub const UPLOAD_BYTES_PER_FRAME: usize = 1 << 20;
 const PARK_TIMEOUT: Duration = Duration::from_millis(250);
