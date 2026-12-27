@@ -577,27 +577,12 @@ fn columns_around<'a>(
     })
 }
 
-pub(crate) fn snapshot_section_for_queue(
+fn build_snapshot(
     world: &World,
     pos: SectionPos,
-    require_neighbours: bool,
-) -> SnapshotResult {
-    let column_pos = ColumnPos { x: pos.x, z: pos.z };
-    let center_column = world.column(column_pos);
-    let columns = columns_around(world, column_pos, center_column);
-    if require_neighbours && columns.iter().any(Option::is_none) {
-        return SnapshotResult::MissingNeighbours;
-    }
-    let Some(center_y) = usize::try_from(pos.y).ok() else {
-        return SnapshotResult::Empty;
-    };
-    let Some(center) = columns[4]
-        .and_then(|column| column.sections.get(center_y))
-        .and_then(Option::as_ref)
-        .filter(|section| !section.is_empty())
-    else {
-        return SnapshotResult::Empty;
-    };
+    columns: [Option<&Column>; 9],
+    center: &Section,
+) -> SectionSnapshot {
     let around = std::array::from_fn(|slot| {
         if slot == 13 {
             return Some(center.clone());
@@ -612,14 +597,57 @@ pub(crate) fn snapshot_section_for_queue(
     let mut pots = Vec::new();
     load_pots(&mut pots, world, pos);
     let shaded = shaded_border(world, pos, &around);
-    SnapshotResult::Ready(SectionSnapshot {
+    SectionSnapshot {
         pos,
         around,
         outside: world.default_sky_light() << 4,
         shaded,
         biomes,
         pots,
-    })
+    }
+}
+
+pub(crate) fn snapshot_section_for_queue(
+    world: &World,
+    pos: SectionPos,
+    require_neighbours: bool,
+) -> SnapshotResult {
+    let column_pos = ColumnPos { x: pos.x, z: pos.z };
+    let center_column = world.column(column_pos);
+    if require_neighbours {
+        let columns = columns_around(world, column_pos, center_column);
+        if columns.iter().any(Option::is_none) {
+            return SnapshotResult::MissingNeighbours;
+        }
+        let Some(center_y) = usize::try_from(pos.y).ok() else {
+            return SnapshotResult::Empty;
+        };
+        let Some(center) = columns[4]
+            .and_then(|column| column.sections.get(center_y))
+            .and_then(Option::as_ref)
+            .filter(|section| !section.is_empty())
+        else {
+            return SnapshotResult::Empty;
+        };
+        SnapshotResult::Ready(build_snapshot(world, pos, columns, center))
+    } else {
+        let Some(center_column) = center_column else {
+            return SnapshotResult::Empty;
+        };
+        let Some(center_y) = usize::try_from(pos.y).ok() else {
+            return SnapshotResult::Empty;
+        };
+        let Some(center) = center_column
+            .sections
+            .get(center_y)
+            .and_then(Option::as_ref)
+            .filter(|section| !section.is_empty())
+        else {
+            return SnapshotResult::Empty;
+        };
+        let columns = columns_around(world, column_pos, Some(center_column));
+        SnapshotResult::Ready(build_snapshot(world, pos, columns, center))
+    }
 }
 
 pub fn snapshot_section(world: &World, pos: SectionPos) -> Option<SectionSnapshot> {
