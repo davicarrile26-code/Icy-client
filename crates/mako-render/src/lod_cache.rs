@@ -219,7 +219,7 @@ impl Drop for LodWorkers {
         }
         self.shared.wake.notify_all();
         // Closing the receiver unblocks workers waiting to send into the bounded channel.
-        self.results.take();
+        drop(self.results.take());
         for thread in self.threads.drain(..) {
             let _ = thread.join();
         }
