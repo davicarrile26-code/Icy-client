@@ -554,8 +554,15 @@ fn load_pots(out: &mut Vec<(u16, u8)>, world: &World, pos: SectionPos) {
     out.sort_unstable_by_key(|(cell, _)| *cell);
 }
 
-fn columns_around(world: &World, pos: ColumnPos) -> [Option<&Column>; 9] {
+fn columns_around<'a>(
+    world: &'a World,
+    pos: ColumnPos,
+    center: &'a Column,
+) -> [Option<&'a Column>; 9] {
     std::array::from_fn(|slot| {
+        if slot == 4 {
+            return Some(center);
+        }
         let slot = slot as i32;
         world.column(ColumnPos {
             x: pos.x + slot % 3 - 1,
@@ -565,13 +572,14 @@ fn columns_around(world: &World, pos: ColumnPos) -> [Option<&Column>; 9] {
 }
 
 pub fn snapshot_section(world: &World, pos: SectionPos) -> Option<SectionSnapshot> {
-    let columns = columns_around(world, ColumnPos { x: pos.x, z: pos.z });
     let center_y = usize::try_from(pos.y).ok()?;
-    let center = columns[4]?
+    let center_column = world.column(ColumnPos { x: pos.x, z: pos.z })?;
+    let center = center_column
         .sections
         .get(center_y)?
         .as_ref()
         .filter(|section| !section.is_empty())?;
+    let columns = columns_around(world, ColumnPos { x: pos.x, z: pos.z }, center_column);
     let around = std::array::from_fn(|slot| {
         if slot == 13 {
             return Some(center.clone());
