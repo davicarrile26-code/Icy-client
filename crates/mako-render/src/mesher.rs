@@ -555,8 +555,11 @@ fn load_pots(out: &mut Vec<(u16, u8)>, world: &World, pos: SectionPos) {
 }
 
 pub fn snapshot_section(world: &World, pos: SectionPos) -> Option<SectionSnapshot> {
-    world.section(pos).filter(|s| !s.is_empty())?;
+    let center = world.section(pos).filter(|section| !section.is_empty())?;
     let around = std::array::from_fn(|slot| {
+        if slot == 13 {
+            return Some(center.clone());
+        }
         let slot = slot as i32;
         world
             .section(SectionPos {
