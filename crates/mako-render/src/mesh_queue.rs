@@ -1,6 +1,6 @@
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
@@ -79,6 +79,7 @@ pub struct MeshQueue {
     center: Option<[i32; 3]>,
     turns: u64,
     epoch: u64,
+    worker_epoch: Arc<AtomicU64>,
     settings: TerrainSettings,
     jobs: Option<Sender<Job>>,
     done: Option<Mailbox>,
@@ -164,6 +165,17 @@ impl MeshQueue {
             || self.ready.iter().any(|(_, pos, _)| wanted(*pos))
     }
 
+    fn advance_epoch(&mut self) {
+        self.epoch = self.epoch.wrapping_add(1);
+        self.worker_epoch.store(self.epoch, Ordering::Release);
+        if let Some(done) = &self.done {
+            done.lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .clear();
+        }
+        self.arrived.clear();
+    }
+
     pub fn clear(&mut self) {
         self.pending.clear();
         self.order.clear();
@@ -171,7 +183,7 @@ impl MeshQueue {
         self.park_times.clear();
         self.in_flight.clear();
         self.ready.clear();
-        self.epoch = self.epoch.wrapping_add(1);
+        self.advance_epoch();
     }
 
     fn follow(&mut self, eye: Vec3, turns: u64) {
@@ -253,11 +265,13 @@ impl MeshQueue {
         let n = mesh_worker_count();
         let (job_tx, job_rx) = mpsc::channel();
         let done: Mailbox = Arc::default();
+        let worker_epoch = Arc::clone(&self.worker_epoch);
         let job_rx = Arc::new(Mutex::new(job_rx));
         let mut workers = Vec::with_capacity(n);
         for i in 0..n {
             let job_rx = Arc::clone(&job_rx);
             let done = Arc::clone(&done);
+            let worker_epoch = Arc::clone(&worker_epoch);
             match std::thread::Builder::new()
                 .name(format!("mako-mesh-{i}"))
                 .spawn(move || {
@@ -274,15 +288,23 @@ impl MeshQueue {
                                 snap,
                                 settings,
                             }) => {
+                                if worker_epoch.load(Ordering::Acquire) != epoch {
+                                    drop(snap);
+                                    continue;
+                                }
                                 let pos = snap.pos;
                                 mesher.set_settings(settings);
                                 let slot = mako_sysmem::background::slot();
                                 let mesh = mesher.mesh_snapshot(&snap);
                                 drop(slot);
                                 drop(snap);
-                                done.lock()
-                                    .unwrap_or_else(PoisonError::into_inner)
-                                    .push_back(Outcome { epoch, pos, mesh });
+                                let mut completed =
+                                    done.lock().unwrap_or_else(PoisonError::into_inner);
+                                if worker_epoch.load(Ordering::Acquire) == epoch {
+                                    completed.push_back(Outcome { epoch, pos, mesh });
+                                } else {
+                                    drop(mesh);
+                                }
                             }
                             Ok(Job::Free(mesh)) => drop(mesh),
                             Ok(Job::Stop) | Err(_) => break,
@@ -311,8 +333,12 @@ impl MeshQueue {
         );
         let center = self.center.unwrap_or_default();
         while let Some(outcome) = self.arrived.pop_front() {
+            if outcome.epoch != self.epoch {
+                self.discard(outcome.mesh);
+                continue;
+            }
             self.in_flight.remove(&outcome.pos);
-            if outcome.epoch != self.epoch || self.pending.contains_key(&outcome.pos) {
+            if self.pending.contains_key(&outcome.pos) {
                 self.discard(outcome.mesh);
                 continue;
             }
@@ -428,9 +454,10 @@ impl MeshQueue {
     ) -> usize {
         let current = renderer.terrain_settings();
         if meshing_part(current) != meshing_part(self.settings) {
-            self.epoch = self.epoch.wrapping_add(1);
             let mut stale: Vec<SectionPos> = renderer.resident_positions().collect();
             stale.extend(self.in_flight.iter().copied());
+            self.in_flight.clear();
+            self.advance_epoch();
             for (_, pos, mesh) in std::mem::take(&mut self.ready) {
                 stale.push(pos);
                 self.discard(mesh);
@@ -455,6 +482,12 @@ impl MeshQueue {
 
 impl Drop for MeshQueue {
     fn drop(&mut self) {
+        self.worker_epoch.fetch_add(1, Ordering::AcqRel);
+        if let Some(done) = &self.done {
+            done.lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .clear();
+        }
         if let Some(jobs) = self.jobs.take() {
             for _ in &self.workers {
                 let _ = jobs.send(Job::Stop);
