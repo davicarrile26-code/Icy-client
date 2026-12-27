@@ -170,12 +170,15 @@ impl MeshQueue {
     fn advance_epoch(&mut self) {
         self.epoch = self.epoch.wrapping_add(1);
         self.worker_epoch.store(self.epoch, Ordering::Release);
+        let mut stale = VecDeque::new();
         if let Some(done) = &self.done {
-            done.lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .clear();
+            let mut completed = done.lock().unwrap_or_else(PoisonError::into_inner);
+            std::mem::swap(&mut stale, &mut *completed);
         }
-        self.arrived.clear();
+        stale.append(&mut self.arrived);
+        for outcome in stale {
+            self.discard(outcome.mesh);
+        }
     }
 
     pub fn clear(&mut self) {
@@ -184,8 +187,10 @@ impl MeshQueue {
         self.parked.clear();
         self.park_times.clear();
         self.in_flight.clear();
-        self.ready.clear();
         self.advance_epoch();
+        for (_, _, mesh) in std::mem::take(&mut self.ready) {
+            self.discard(mesh);
+        }
     }
 
     fn follow(&mut self, eye: Vec3, turns: u64) {
@@ -486,10 +491,17 @@ impl MeshQueue {
 impl Drop for MeshQueue {
     fn drop(&mut self) {
         self.worker_epoch.fetch_add(1, Ordering::AcqRel);
+        let mut stale = VecDeque::new();
         if let Some(done) = &self.done {
-            done.lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .clear();
+            let mut completed = done.lock().unwrap_or_else(PoisonError::into_inner);
+            std::mem::swap(&mut stale, &mut *completed);
+        }
+        stale.append(&mut self.arrived);
+        for outcome in stale {
+            self.discard(outcome.mesh);
+        }
+        for (_, _, mesh) in std::mem::take(&mut self.ready) {
+            self.discard(mesh);
         }
         if let Some(jobs) = self.jobs.take() {
             for _ in &self.workers {
