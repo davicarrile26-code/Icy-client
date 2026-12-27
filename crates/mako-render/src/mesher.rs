@@ -2863,6 +2863,34 @@ mod tests {
     }
 
     #[test]
+    fn flower_pot_contents_are_sorted_for_binary_search() {
+        let mut w = world();
+        for (at, contents) in [
+            ([5, 3, 3], 1),
+            ([3, 3, 3], 0),
+            ([4, 3, 3], 2),
+        ] {
+            w.set_block(at[0], at[1], at[2], BlockState::new(140, 0));
+            w.tiles
+                .set_data(at, mako_world::TileData::FlowerPot { contents });
+        }
+        let mut pots = Vec::new();
+        load_pots(&mut pots, &w, SectionPos { x: 0, y: 0, z: 0 });
+        let expected = vec![
+            (pad_index(3, 3, 3) as u16, 0),
+            (pad_index(4, 3, 3) as u16, 2),
+            (pad_index(5, 3, 3) as u16, 1),
+        ];
+        assert_eq!(pots, expected);
+        for (cell, contents) in expected {
+            let found = pots
+                .binary_search_by_key(&cell, |(cell, _)| *cell)
+                .map(|index| pots[index].1);
+            assert_eq!(found, Ok(contents));
+        }
+    }
+
+    #[test]
     fn redstone_wire_connects_and_takes_the_power_tint() {
         let base = 3 * 128 + MODEL_BIAS;
         let mut w = world();
