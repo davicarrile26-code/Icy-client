@@ -9,8 +9,8 @@ const FADE: Duration = Duration::from_millis(350);
 
 const FILES: [(&str, &[u8]); 4] = [
     (
-        "graphite",
-        include_bytes!("../../../docs/images/wallpapers/graphite.webp"),
+        "ender",
+        include_bytes!("../../../docs/images/wallpapers/ender.webp"),
     ),
     (
         "autumn",
