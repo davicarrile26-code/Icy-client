@@ -216,9 +216,9 @@ impl Tiles {
             .flatten()
             .filter_map(|at| {
                 let tile = self.tiles.get(at)?;
-                match tile.data {
+                match &tile.data {
                     TileData::FlowerPot { contents } if tile.kind == TileKind::FlowerPot => {
-                        Some((*at, contents))
+                        Some((*at, *contents))
                     }
                     _ => None,
                 }
