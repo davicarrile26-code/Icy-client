@@ -2142,6 +2142,8 @@ mod tests {
             Vec3::new(-130.0, 70.0, 260.0),
             Vec3::new(1000.0, 70.0, -5.0),
         ] {
+            let eye_x = (eye.x / SECTION_EXTENT).floor() as i64;
+            let eye_z = (eye.z / SECTION_EXTENT).floor() as i64;
             for chunks in [Some(0), Some(3), Some(12), Some(64), None] {
                 for rx in -12..12 {
                     for rz in -12..12 {
@@ -2153,7 +2155,9 @@ mod tests {
                                     y: 4,
                                     z: rz * REGION_CHUNKS + dz,
                                 };
-                                within_render_distance(pos, eye, chunks)
+                                let fast = within_render_distance_at(pos, eye_x, eye_z, chunks);
+                                assert_eq!(fast, within_render_distance(pos, eye, chunks));
+                                fast
                             })
                             .collect();
                         let expected = if inside.iter().all(|i| *i) {
@@ -2163,6 +2167,7 @@ mod tests {
                         } else {
                             Reach::Outside
                         };
+                        assert_eq!(region_reach_at((rx, rz), eye_x, eye_z, chunks), expected);
                         assert_eq!(region_reach((rx, rz), eye, chunks), expected);
                     }
                 }
