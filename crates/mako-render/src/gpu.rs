@@ -3220,7 +3220,7 @@ mod tests {
         );
         assert_eq!(
             with_preferred(Backends::GL, preferred_backends(None, false)),
-            [Backends::GL, Backends::VULKAN, Backends::DX12]
+            [Backends::GL, Backends::all()]
         );
     }
 
