@@ -268,7 +268,7 @@ pub(crate) mod tests {
         assert_eq!(code.user_code, "ABCD-1234");
         assert_eq!(
             code.verification_uri,
-            format!("{}/oauth20_remoteconnect.srf?lc=1033&otc=ABCD-1234", server.base)
+            "https://www.microsoft.com/link"
         );
         assert!(!format!("{code:?}").contains("DEVICE-CODE"));
         let tokens = auth.wait_for_device_code(CLIENT, &code, &|| false).unwrap();
@@ -297,7 +297,7 @@ pub(crate) mod tests {
             );
         }
         let server = MockServer::start(|request| match request.path.as_str() {
-            "/oauth2/v2.0/devicecode" => device_reply(0),
+            "/oauth20_connect.srf" => device_reply(0),
             _ => json(400, json!({"error": "slow_down"})),
         });
         let auth = auth(&server);
