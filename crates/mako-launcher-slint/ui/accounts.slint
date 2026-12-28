@@ -369,8 +369,14 @@ export component SignInDialog inherits Rectangle {
                 HorizontalLayout {
                     height: 2.5 * Theme.rem;
 
+                    Image {
+                        width: 2 * Theme.rem;
+                        height: 2 * Theme.rem;
+                        source: @image-url("../../assets/mark.svg");
+                        image-fit: contain;
+                    }
                     Text {
-                        text: "Sign in";
+                        text: "Sign in to Fired Client";
                         color: Theme.text;
                         font-size: 1.125 * Theme.rem;
                         font-weight: Theme.semibold;
