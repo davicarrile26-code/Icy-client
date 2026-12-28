@@ -231,17 +231,17 @@ component GameParticle inherits Rectangle {
     }
 }
 
-/// The game's brand lockup (`brand::lockup`): the shark mark and MAKO CLIENT in the brand font, with the game's
+/// The game's brand lockup: the Fired flame mark and FIRED CLIENT in the brand font, with the game's
 /// one-unit shadow. `size` is the logo size in GUI units.
 component BrandLockup inherits Rectangle {
     in property <length> u;
     in property <float> size;
     in property <color> body: #eef4fa;
-    in property <color> word: #5aa2ff;
+    in property <color> word: #ff7138;
     in property <bool> shadow;
     property <length> mark-h: root.size * 1.45 * root.u;
     property <length> line: root.size * 1.5 * root.u;
-    out property <length> natural-width: root.mark-h * 1.5298 + 0.5 * root.size * root.u + mako.preferred-width + client.preferred-width;
+    out property <length> natural-width: root.mark-h * 1.5298 + 0.5 * root.size * root.u + fired.preferred-width + client.preferred-width;
     out property <length> natural-height: max(root.mark-h, root.line);
 
     if !root.shadow: Image {
@@ -259,11 +259,11 @@ component BrandLockup inherits Rectangle {
         source: @image-url("../../../launcher/assets/mark.svg");
         colorize: root.body;
     }
-    mako := Text {
+    fired := Text {
         x: root.mark-h * 1.5298 + 0.5 * root.size * root.u;
         y: (root.natural-height - root.line) / 2;
         height: root.line;
-        text: "MAKO ";
+        text: "FIRED ";
         color: root.body;
         font-family: Theme.brand-font;
         font-size: root.size * root.u;
@@ -272,8 +272,8 @@ component BrandLockup inherits Rectangle {
         vertical-alignment: center;
     }
     client := Text {
-        x: mako.x + mako.preferred-width;
-        y: mako.y;
+        x: fired.x + fired.preferred-width;
+        y: fired.y;
         height: root.line;
         text: "CLIENT";
         color: root.word;
@@ -601,7 +601,7 @@ export component GamePreview inherits Rectangle {
             x: 6 * root.u;
             y: (root.gh - 3 - 5.5 * 1.5) * root.u;
             u: root.u;
-            text: "Mako Client " + PlayState.version;
+            text: "Fired Client " + PlayState.version;
             safe-slot: 22;
         }
         Note {
