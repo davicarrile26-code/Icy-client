@@ -261,23 +261,27 @@ component IconCircle inherits Rectangle {
     }
 }
 
-/// The reef scene: art that drifts slowly, light shafts that sway and bubbles that rise. Everything is computed
-/// from `phase` (milliseconds); nothing is allocated per frame.
-component ReefScene inherits Rectangle {
-    in property <float> phase;
-    property <length> art-width: root.width * (1.06 + 0.04 * mod(root.phase / 38000, 2));
-    property <length> art-height: root.height * (1.06 + 0.04 * mod(root.phase / 38000, 2));
-
+/// Fired's built-in hero backdrop: a dark ember gradient, with no borrowed ocean artwork.
+component EmberScene inherits Rectangle {
     clip: true;
-    background: #080707;
+    background: @linear-gradient(135deg, #080707 0%, #24100d 52%, #080707 100%);
 
-    Image {
-        width: root.art-width;
-        height: root.art-height;
-        x: (root.width - self.width) / 2;
-        y: (root.height - self.height) / 2;
-        source: @image-url("../../assets/minecraft-vulkan.png");
-        image-fit: cover;
+    Rectangle {
+        x: root.width * 0.58;
+        y: -root.height * 0.42;
+        width: root.height * 1.25;
+        height: root.height * 1.25;
+        border-radius: root.height * 0.625;
+        background: #f0442e08;
+    }
+
+    Rectangle {
+        x: -root.height * 0.38;
+        y: root.height * 0.56;
+        width: root.height * 0.9;
+        height: root.height * 0.9;
+        border-radius: root.height * 0.45;
+        background: #ff963f08;
     }
 }
 
@@ -791,7 +795,7 @@ export component PlayPage inherits Rectangle {
             vertical-stretch: 1;
             min-height: 17 * Theme.rem;
 
-            // A theme's picture takes the place of the reef scene.
+            // A custom theme picture takes the place of Fired's built-in ember backdrop.
             if ThemeArt.has-background: Rectangle {
                 border-radius: Theme.radius-lg;
                 clip: true;
@@ -802,8 +806,7 @@ export component PlayPage inherits Rectangle {
                 }
             }
 
-            if !ThemeArt.has-background && !ThemeArt.plain-background && !Theme.light: ReefScene {
-                phase: root.phase;
+            if !ThemeArt.has-background && !ThemeArt.plain-background && !Theme.light: EmberScene {
                 border-radius: Theme.radius-lg;
             }
 
