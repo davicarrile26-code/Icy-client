@@ -23,14 +23,14 @@ component Brand inherits Rectangle {
     property <length> shown-width: ThemeArt.has-logo ? root.logo-width : root.mark-width;
     width: root.shown-width + gap.width + mako.preferred-width + client.preferred-width;
     accessible-role: button;
-    accessible-label: "Mako Launcher home";
+    accessible-label: "Fired Client home";
     accessible-action-default => { root.clicked(); }
 
     if !ThemeArt.has-logo: Image {
         x: -1px;
         width: root.mark-width;
         height: root.mark-width * 302 / 462;
-        source: @image-url("../../../launcher/assets/mark.svg");
+        source: @image-url("../../../launcher/assets/fired-icon.png");
     }
 
     if ThemeArt.has-logo: Image {
@@ -52,7 +52,7 @@ component Brand inherits Rectangle {
         x: gap.x + gap.width;
         y: (root.height - self.height) / 2 + 1px;
         height: Theme.rem;
-        text: "MAKO ";
+        text: "FIRED ";
         color: ThemeArt.bar.text;
         font-family: Theme.brand-font;
         font-size: Theme.rem;
@@ -413,7 +413,7 @@ export component LauncherShell inherits Rectangle {
             strength: ThemeArt.footer-scrim;
 
             Text {
-                text: "Mako Launcher " + root.version;
+                text: "Fired Client " + root.version;
                 color: ThemeArt.footer.muted;
                 font-size: Theme.small-size;
                 vertical-alignment: center;
