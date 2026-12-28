@@ -1337,49 +1337,6 @@ export component SettingsPage inherits Rectangle {
                             }
                         }
 
-                        if SettingsState.api-labels.length > 0
-                            && SettingsState.api-index >= 0
-                            && SettingsState.api-index < SettingsState.api-labels.length
-                            && SettingsState.api-labels[SettingsState.api-index] == "Vulkan": Rectangle {
-                            height: 112px;
-                            border-radius: Theme.radius-lg;
-                            background: Theme.surface-2;
-                            clip: true;
-
-                            Image {
-                                x: 12px;
-                                y: 10px;
-                                width: 152px;
-                                height: 92px;
-                                source: @image-url("../../assets/vulkan-renderer.svg");
-                                image-fit: contain;
-                            }
-
-                            VerticalLayout {
-                                x: 176px;
-                                y: 18px;
-                                width: parent.width - 190px;
-                                spacing: 4px;
-
-                                Text {
-                                    text: "Vulkan";
-                                    color: Theme.accent-bright;
-                                    font-size: 1rem;
-                                    font-weight: Theme.semibold;
-                                }
-                                Text {
-                                    text: "High-performance graphics API";
-                                    color: Theme.text;
-                                    font-size: 0.875rem;
-                                }
-                                Text {
-                                    text: "Selected for the next Minecraft launch.";
-                                    color: Theme.muted;
-                                    font-size: 0.75rem;
-                                    wrap: word-wrap;
-                                }
-                            }
-                        }
                     }
 
                     if SettingsState.section == 1: Section {
