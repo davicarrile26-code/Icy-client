@@ -427,7 +427,7 @@ component SplitButton inherits Rectangle {
             }
 
             Text {
-                text: "Mako Client " + root.version;
+                text: "Fired Client " + root.version;
                 color: Theme.a(Theme.text, 209);
                 font-size: root.play-height * 0.19;
                 font-weight: Theme.semibold;
@@ -506,7 +506,7 @@ component VersionCardView inherits Rectangle {
     background: touch.has-hover && root.card.ready ? Theme.surface-3 : Theme.surface-2;
     animate background { duration: Theme.fast; }
     accessible-role: button;
-    accessible-label: "Mako " + root.card.name;
+    accessible-label: "Fired " + root.card.name;
     accessible-enabled: root.card.ready;
     accessible-action-default => { root.chosen(); }
 
