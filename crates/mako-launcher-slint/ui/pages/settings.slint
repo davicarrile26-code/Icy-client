@@ -1295,7 +1295,7 @@ export component SettingsPage inherits Rectangle {
                     spacing: 1.5 * Theme.rem;
 
                     if SettingsState.section == 0: Section {
-                        title: "Play";
+                        title: "Game Settings";
 
                         // Only with a saved server: with none, Title screen is the one choice.
                         if SettingsState.start-labels.length > 1: Row {
@@ -1327,34 +1327,8 @@ export component SettingsPage inherits Rectangle {
                             toggled(on) => { SettingsState.vsync-toggled(on); }
                         }
                         Row {
-                            name: "Optimize for your PC";
-                            tip: "Tests each graphics API (about 30 seconds), keeps the fastest and picks matching settings. You can undo it.";
-
-                            HorizontalLayout {
-                                spacing: 0.75 * Theme.rem;
-                                alignment: end;
-
-                                Text {
-                                    text: QuickSetupState.can-open ? QuickSetupState.summary : QuickSetupState.wait-hint != "" ? QuickSetupState.wait-hint : QuickSetupState.summary;
-                                    color: Theme.muted;
-                                    font-size: 0.8125 * Theme.rem;
-                                    vertical-alignment: center;
-                                }
-                                if QuickSetupState.can-undo: LinkAction {
-                                    label: "Not working?";
-                                    accent: true;
-                                    clicked => { QuickSetupState.not-working(); }
-                                }
-                                DialogButton {
-                                    label: QuickSetupState.summary != "" ? "Run again" : "Optimize";
-                                    enabled: QuickSetupState.can-open;
-                                    clicked => { QuickSetupState.open(); }
-                                }
-                            }
-                        }
-                        Row {
                             name: "Graphics API";
-                            tip: "Automatic picks a safe default. Optimize sets this for you.";
+                            tip: "Choose the graphics API used by the game. Automatic lets Fired select a compatible option; changing this takes effect the next time you start Minecraft.";
 
                             Choice {
                                 options: SettingsState.api-labels;
