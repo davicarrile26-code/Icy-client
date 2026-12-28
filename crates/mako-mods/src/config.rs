@@ -20,7 +20,7 @@ fn clean_nick(text: &str) -> String {
 }
 
 pub const MAX_CONFIG_BYTES: u64 = 256 * 1024;
-pub const DEFAULT_ACCENT: u32 = 0x27a9e1;
+pub const DEFAULT_ACCENT: u32 = 0xf0442e;
 const VERSION: u64 = 1;
 /// Element ids of Peakstone mods in the HUD editor start with this, followed by the mod id.
 pub const PEAKSTONE_PREFIX: &str = "peakstone:";
