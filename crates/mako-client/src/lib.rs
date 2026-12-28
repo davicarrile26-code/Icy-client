@@ -230,7 +230,7 @@ fn run_client() -> Result<()> {
     if session.is_none() && OFFLINE_ALLOWED && benchmark.is_none() {
         log::warn!(
             "No Minecraft account: this development build plays offline as {}. Online servers will refuse to let you in; start the client from Fired Client (cargo build --release -p mako-client -p mako-launcher, then ./target/release/mako-launcher) and sign in to play on them.",
-            value("--name").unwrap_or("MakoDev")
+            value("--name").unwrap_or("FiredDev")
         );
     }
     if session.is_none() && !OFFLINE_ALLOWED && benchmark.is_none() {
@@ -240,7 +240,7 @@ fn run_client() -> Result<()> {
     }
     let name = session
         .as_ref()
-        .map_or(value("--name").unwrap_or("MakoDev"), |s| s.name.as_str());
+        .map_or(value("--name").unwrap_or("FiredDev"), |s| s.name.as_str());
     let connect = value("--connect")
         .map(|address| Target::parse(address, name))
         .transpose()?
@@ -399,7 +399,7 @@ fn run_client() -> Result<()> {
         || mako_assets::MinecraftDir::locate().is_ok_and(|dir| dir.has_game_files());
     if OFFLINE_ALLOWED && !has_game_files {
         log::warn!(
-            "The Minecraft 1.8.9 files were not found, so blocks show placeholder textures. Run Mako Launcher once (cargo build --release -p mako-client -p mako-launcher, then ./target/release/mako-launcher), sign in and press Play: it downloads them from Mojang."
+            "The Minecraft 1.8.9 files were not found, so blocks show placeholder textures. Run Fired Client once (cargo build --release -p mako-client -p mako-launcher, then ./target/release/mako-launcher), sign in and press Play: it downloads them from Mojang."
         );
     }
     if !OFFLINE_ALLOWED && !has_game_files {
