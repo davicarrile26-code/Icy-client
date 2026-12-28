@@ -15,9 +15,9 @@ SetCompressor /SOLID lzma
 !include "nsDialogs.nsh"
 
 !ifndef PRODUCT
-  !define PRODUCT "Fired Client"
+  !define PRODUCT "Icy Client"
 !endif
-!define PUBLISHER "Fired Client"
+!define PUBLISHER "Icy Client"
 !define MAIN_EXE "mako-launcher.exe"
 !ifndef IDENTIFIER
   !define IDENTIFIER "eu.makomc.launcher"
