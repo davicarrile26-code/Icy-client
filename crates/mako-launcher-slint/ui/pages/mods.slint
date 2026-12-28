@@ -82,14 +82,14 @@ export component ModsPage inherits Rectangle {
                 Text {
                     x: 5.75 * Theme.rem;
                     y: 4 * Theme.rem;
-                    text: "The mod marketplace for Mako Client.";
+                    text: "The mod marketplace for Fired Client.";
                     color: Theme.soft;
                     font-size: 0.9375 * Theme.rem;
                 }
                 Button {
                     x: parent.width - self.width - 1.25 * Theme.rem;
                     y: (parent.height - self.height) / 2;
-                    label: "Add Mako mod (.mpk)";
+                    label: "Add mod (.mpk)";
                     icon: "M12 5v14M5 12h14";
                     accent: true;
                     enabled: !ModsState.busy;
