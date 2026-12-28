@@ -178,7 +178,7 @@ export global SettingsState {
     callback editor-panel-picked(int);
     /// A gradient over the window colour: on, from, to (`#rrggbb`) and the angle in degrees.
     in property <bool> editor-gradient-on;
-    in-out property <string> editor-gradient-from: "#203a5c";
+    in-out property <string> editor-gradient-from: "#552017";
     in-out property <string> editor-gradient-to: "#07090d";
     in property <int> editor-gradient-angle: 180;
     callback editor-gradient(bool, string, string, int);
@@ -1561,7 +1561,7 @@ export component SettingsPage inherits Rectangle {
                             }
                         }
                         Row {
-                            name: "Mako Launcher " + SettingsState.launcher-version;
+                            name: "Fired Client " + SettingsState.launcher-version;
 
                             HorizontalLayout {
                                 spacing: 0.75 * Theme.rem;
