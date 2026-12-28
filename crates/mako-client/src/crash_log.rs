@@ -247,6 +247,14 @@ mod tests {
     }
 
     #[test]
+    fn internal_mako_crate_names_are_presented_as_icy() {
+        let text = text_of("mako_client::startup mako_render::gpu\\n");
+        assert!(text.contains("icy_client::startup"));
+        assert!(text.contains("icy_render::gpu"));
+        assert!(!text.contains("mako_"));
+    }
+
+    #[test]
     fn server_and_ip_addresses_are_removed() {
         let text =
             text_of("connecting to play.example.net:25565\nlost 192.168.0.12:25565 and 8.8.8.8\n");
