@@ -134,7 +134,7 @@ export global SettingsState {
     callback figure-rename(int, string);
     /// Text over the picture: 0 Auto, 1 Light, 2 Dark, 3 Custom.
     in property <int> editor-text-mode;
-    in-out property <string> editor-text-hex: "#ff963f";
+    in-out property <string> editor-text-hex: "#ffd166";
     callback editor-use-slot(int, string);
     callback editor-browse-slot(int);
     /// Puts the picture on the clipboard (a copied picture, or a copied picture file) into the slot.
@@ -178,8 +178,8 @@ export global SettingsState {
     callback editor-panel-picked(int);
     /// A gradient over the window colour: on, from, to (`#rrggbb`) and the angle in degrees.
     in property <bool> editor-gradient-on;
-    in-out property <string> editor-gradient-from: "#f0442e";
-    in-out property <string> editor-gradient-to: "#080707";
+    in-out property <string> editor-gradient-from: "#552017";
+    in-out property <string> editor-gradient-to: "#07090d";
     in property <int> editor-gradient-angle: 180;
     callback editor-gradient(bool, string, string, int);
     /// Particles: the kind (None, Petals, Snow, Stars, Lilies, Bubbles), an optional colour, the count and the

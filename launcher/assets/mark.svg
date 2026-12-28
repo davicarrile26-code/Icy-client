@@ -1,16 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
 <title id="title">Fired Client</title>
 <defs>
-  <linearGradient id="fired" x1="20" y1="112" x2="108" y2="16" gradientUnits="userSpaceOnUse">
-    <stop stop-color="#f0442e"/>
-    <stop offset="1" stop-color="#ff963f"/>
-  </linearGradient>
-  <linearGradient id="ember" x1="0" y1="0" x2="1" y2="1">
-    <stop stop-color="#ff963f"/>
-    <stop offset="1" stop-color="#f0442e"/>
+  <linearGradient id="flame" x1="18" y1="110" x2="105" y2="12" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#ff4b18"/>
+    <stop offset="1" stop-color="#ff9b24"/>
   </linearGradient>
 </defs>
-<rect x="5" y="5" width="118" height="118" rx="25" fill="#100907" stroke="#f0442e" stroke-width="3"/>
-<path fill="url(#fired)" d="M34 27h65v17H53v16h38v17H53v25H34z"/>
-<path fill="url(#ember)" d="M92 82c-2 11-9 17-20 21 5-8 3-14-1-20-2 7-8 12-16 15 2-16 12-24 23-34 1 9 6 14 14 18z" opacity=".96"/>
+<path fill="url(#flame)" d="M69 5c7 19-6 30-18 42C36 62 25 75 25 92c0 21 16 35 39 35 24 0 41-17 41-40 0-18-9-33-25-49 2 19-5 29-17 37C68 52 61 27 69 5Z"/>
+<path fill="#fff" d="M62 66c-8 9-14 16-14 27 0 11 7 19 17 19s18-8 18-20c0-8-4-15-11-22 0 10-4 14-10 18 2-8 1-15 0-22Z"/>
 </svg>
