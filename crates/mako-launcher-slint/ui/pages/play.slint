@@ -340,21 +340,21 @@ component SplitButton inherits Rectangle {
         Rectangle {
             y: 0;
             height: 1px;
-            background: #ffffff38;
+            background: #ffeadb38;
         }
 
         // Starting: a soft light bar crosses the button, in place of the web page's moving stripes.
         if root.starting: Rectangle {
             x: mod(root.phase / 1400, 1) * (main.width + 120px) - 120px;
             width: 120px;
-            background: @linear-gradient(90deg, #ffffff00 0%, #ffffff2e 50%, #ffffff00 100%);
+            background: @linear-gradient(90deg, #ffeadb00 0%, #ffeadb2e 50%, #ffeadb00 100%);
         }
 
         label-text := Text {
             x: 1.75 * Theme.rem;
             y: root.text-split - self.height - 1px;
             text: root.label.to-uppercase();
-            color: !root.enabled && !root.running && !root.starting ? Theme.a(Theme.text, 153) : (root.starting || root.running) ? #d5e6ff : ThemeParts.button-text;
+            color: !root.enabled && !root.running && !root.starting ? Theme.a(Theme.text, 153) : (root.starting || root.running) ? #fff0e4 : ThemeParts.button-text;
             font-family: Theme.brand-font;
             font-size: root.play-height * root.label-scale;
             font-weight: Theme.bold;
@@ -372,7 +372,7 @@ component SplitButton inherits Rectangle {
                 height: self.width * 302 / 462;
                 y: (parent.height - self.height) / 2;
                 source: @image-url("../../../../launcher/assets/mark.svg");
-                colorize: #ffffffe6;
+                colorize: #fff0e4e6;
             }
 
             Text {
@@ -413,7 +413,7 @@ component SplitButton inherits Rectangle {
         Rectangle {
             y: 0;
             height: 1px;
-            background: #ffffff33;
+            background: #ffeadb33;
         }
 
         Path {
