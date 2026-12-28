@@ -146,7 +146,7 @@ use crate::widgets::Field;
 use crate::widgets::Rect;
 use mako_import::HintState;
 
-const TITLE: &str = "Fired Client";
+const TITLE: &str = "Icy Client";
 const SMOKE_FRAMES: u32 = 120;
 const BENCHMARK_SHOT_FRAMES: u32 = 120;
 const MAX_HEALTH: f32 = 20.0;
@@ -2371,7 +2371,7 @@ impl App {
                     .mod_menu
                     .profile_server_joined(&address, &mut self.mods)
                 {
-                    self.local_chat(&format!("Fired profile {name} for this server."));
+                    self.local_chat(&format!("Icy profile {name} for this server."));
                 }
                 if let Some(note) = self.net.as_ref().and_then(NetSession::recording_start_note) {
                     self.recording_chat(&note);
@@ -2792,7 +2792,7 @@ impl App {
     }
 
     fn recording_chat(&mut self, note: &str) {
-        let line = format!("\u{a7}e[Fired]\u{a7}r {note}");
+        let line = format!("\u{a7}e[Icy]\u{a7}r {note}");
         self.hud.push_chat(
             chat::legacy(&line, mako_render::rgb(0xffffff)),
             1,
