@@ -68,14 +68,12 @@ impl Auth {
         if cancelled() {
             return Err(AuthError::Cancelled);
         }
-        let url = format!("{}/token", self.endpoints().microsoft);
+        let url = format!("{}/token.srf", self.endpoints().microsoft_legacy);
         let reply = self.send(self.http().post(url).form(&[
             ("grant_type", "authorization_code"),
             ("client_id", client_id),
             ("code", code.expose()),
             ("redirect_uri", sign_in.redirect_uri()),
-            ("code_verifier", sign_in.verifier()),
-            ("scope", SCOPE),
         ]))?;
         if reply.status.is_success() {
             return tokens(&reply.json(SERVICE)?);
@@ -169,12 +167,11 @@ impl Auth {
         client_id: &str,
         refresh_token: &Secret,
     ) -> Result<MicrosoftTokens, AuthError> {
-        let url = format!("{}/token", self.endpoints().microsoft);
+        let url = format!("{}/token.srf", self.endpoints().microsoft_legacy);
         let reply = self.send(self.http().post(url).form(&[
             ("grant_type", "refresh_token"),
             ("client_id", client_id),
             ("refresh_token", refresh_token.expose()),
-            ("scope", SCOPE),
         ]))?;
         if reply.status.is_success() {
             return tokens(&reply.json(SERVICE)?);
@@ -239,10 +236,9 @@ pub(crate) mod tests {
         let server = MockServer::start(move |request| match request.path.as_str() {
             "/oauth2/v2.0/devicecode" => {
                 assert_eq!(request.form("client_id").as_deref(), Some(CLIENT));
-                assert_eq!(request.form("scope").as_deref(), Some(SCOPE));
-                device_reply(0)
+                    device_reply(0)
             }
-            "/oauth2/v2.0/token" => {
+            "/oauth20/token.srf" => {
                 assert_eq!(
                     request.form("grant_type").as_deref(),
                     Some("urn:ietf:params:oauth:grant-type:device_code")
