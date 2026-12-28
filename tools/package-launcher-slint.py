@@ -13,9 +13,9 @@ AppImage with `cargo tauri signer sign --app-version`, using the key in TAURI_SI
 and TAURI_SIGNING_PRIVATE_KEY_PASSWORD. Nothing here reads or stores key material.
 
 --dev builds the Dev launcher: cargo features mako-client/dev and mako-launcher-slint/dev (offline play, 1.21.11,
-updater off) under the product name "Mako Launcher Dev" and the identifier eu.makomc.launcher.dev, with its own install
+updater off) under the product name "Fired Client Dev" and the identifier eu.makomc.launcher.dev, with its own install
 folder, shortcuts and uninstall entry, so it installs next to the normal app and never touches it. Files are named
-MakoClient-Dev-<version>-... A Dev build is never published, so --dev with --release is an error.
+FiredClient-Dev-<version>-... A Dev build is never published, so --dev with --release is an error.
 """
 import argparse
 import hashlib
