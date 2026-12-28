@@ -266,7 +266,7 @@ component MicrosoftButton inherits Rectangle {
     height: 2.5 * Theme.rem;
     width: row.preferred-width;
     border-radius: 6px;
-    background: touch.has-hover && root.enabled ? #3b3b3b : #2f2f2f;
+    background: touch.has-hover && root.enabled ? Theme.accent-hover : Theme.accent-deep;
     opacity: root.enabled ? 1 : 0.7;
     animate background { duration: Theme.fast; }
     accessible-role: button;
