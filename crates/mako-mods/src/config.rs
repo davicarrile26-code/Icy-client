@@ -518,7 +518,13 @@ impl ModConfig {
             .and_then(Value::as_str)
             .and_then(parse_color)
         {
-            config.accent = accent >> 8;
+            let accent = accent >> 8;
+            // Migrate the old built-in cyan accent to Fired red, but keep custom player colours.
+            config.accent = if accent == 0x27a9e1 {
+                DEFAULT_ACCENT
+            } else {
+                accent
+            };
         }
         if let Some(opacity) = root.get("panel_opacity").and_then(Value::as_f64) {
             let opacity = opacity as f32;
