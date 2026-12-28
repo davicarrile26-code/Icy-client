@@ -112,7 +112,7 @@ impl Model {
                 })
                 .collect(),
             env: env_badge(crate::VERSION, view.dev_build),
-            busy: pending == Pending::SignIn
+            busy: matches!(pending, Pending::SignIn | Pending::Account)
                 || matches!(view.phase, AccountPhase::Starting | AccountPhase::Checking),
             browser: matches!(view.phase, AccountPhase::Browser),
             waiting: matches!(view.phase, AccountPhase::Waiting { .. }),
@@ -307,12 +307,15 @@ impl Controller {
     }
 
     pub(super) fn add_offline_account(self: &Arc<Self>, name: String) {
+        let controller = self.clone();
         self.work(Pending::Account, move |handle| {
             let accounts = crate::launcher::lock(handle)?.accounts_for_change()?;
             accounts.add_offline(&name).map_err(anyhow::Error::msg)?;
+            // Keep the dialog open when the nickname is rejected; close it only after the
+            // offline profile has actually been saved and selected.
+            controller.close_dialog();
             Ok(Some("Offline account added.".into()))
         });
-        self.close_dialog();
     }
 
     /// Runs on every new snapshot. Closes the dialog when a sign-in finishes, and starts the game that was waiting
