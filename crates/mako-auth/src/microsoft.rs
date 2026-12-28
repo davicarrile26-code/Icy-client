@@ -4,7 +4,7 @@ use serde::Deserialize;
 
 use crate::{Auth, AuthError, BrowserSignIn, Secret, valid_token};
 
-pub const SCOPE: &str = "XboxLive.signin offline_access";
+pub const SCOPE: &str = "service::user.auth.xboxlive.com::MBI_SSL";
 const SERVICE: &str = "Microsoft sign-in";
 const SLOW_DOWN: Duration = Duration::from_secs(5);
 const MAX_INTERVAL: Duration = Duration::from_secs(60);
@@ -82,11 +82,11 @@ impl Auth {
     }
 
     pub fn start_device_code(&self, client_id: &str) -> Result<DeviceCode, AuthError> {
-        let url = format!("{}/devicecode", self.endpoints().microsoft);
+        let url = format!("{}/oauth20_connect.srf", self.endpoints().microsoft_legacy);
         let reply = self.send(
             self.http()
                 .post(url)
-                .form(&[("client_id", client_id), ("scope", SCOPE)]),
+                .form(&[("client_id", client_id), ("scope", SCOPE), ("response_type", "device_code")]),
         )?;
         if !reply.status.is_success() {
             return Err(AuthError::Status {
@@ -111,7 +111,7 @@ impl Auth {
     }
 
     pub fn poll_device_code(&self, client_id: &str, code: &DeviceCode) -> Result<Poll, AuthError> {
-        let url = format!("{}/token", self.endpoints().microsoft);
+        let url = format!("{}/oauth20_token.srf", self.endpoints().microsoft_legacy);
         let reply = self.send(self.http().post(url).form(&[
             ("grant_type", "urn:ietf:params:oauth:grant-type:device_code"),
             ("client_id", client_id),
@@ -123,7 +123,7 @@ impl Auth {
         match reply.json::<ErrorReply>(SERVICE)?.error.as_str() {
             "authorization_pending" => Ok(Poll::Pending),
             "slow_down" => Ok(Poll::SlowDown),
-            "authorization_declined" => Err(AuthError::Declined),
+            "authorization_declined" | "access_denied" => Err(AuthError::Declined),
             "expired_token" | "bad_verification_code" => Err(AuthError::CodeExpired),
             _ => Err(AuthError::Status {
                 service: SERVICE,
@@ -172,6 +172,7 @@ impl Auth {
             ("grant_type", "refresh_token"),
             ("client_id", client_id),
             ("refresh_token", refresh_token.expose()),
+            ("scope", SCOPE),
         ]))?;
         if reply.status.is_success() {
             return tokens(&reply.json(SERVICE)?);
@@ -234,11 +235,11 @@ pub(crate) mod tests {
         let polls = Arc::new(AtomicUsize::new(0));
         let counter = polls.clone();
         let server = MockServer::start(move |request| match request.path.as_str() {
-            "/oauth2/v2.0/devicecode" => {
+            "/oauth20_connect.srf" => {
                 assert_eq!(request.form("client_id").as_deref(), Some(CLIENT));
                     device_reply(0)
             }
-            "/oauth2/v2.0/token" => {
+            "/oauth20_token.srf" => {
                 assert_eq!(
                     request.form("grant_type").as_deref(),
                     Some("urn:ietf:params:oauth:grant-type:device_code")
@@ -270,6 +271,7 @@ pub(crate) mod tests {
     fn device_code_errors_end_the_sign_in() {
         for (error, expected) in [
             ("authorization_declined", AuthError::Declined),
+            ("access_denied", AuthError::Declined),
             ("expired_token", AuthError::CodeExpired),
             ("bad_verification_code", AuthError::CodeExpired),
         ] {
