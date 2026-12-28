@@ -48,8 +48,8 @@ export global Theme {
     /// Set from the theme: a gradient over the window background, and "light" mode, which turns the animated
     /// scene off.
     in-out property <bool> has-gradient: false;
-    in-out property <color> gradient-from: #07090d;
-    in-out property <color> gradient-to: #07090d;
+    in-out property <color> gradient-from: #080707;
+    in-out property <color> gradient-to: #080707;
     in-out property <angle> gradient-angle: 180deg;
     in-out property <bool> light: false;
 
@@ -76,7 +76,7 @@ export global Theme {
 
     /// The backing behind text over a theme picture: near-solid light or dark, so the text reads crisply.
     out property <color> shade-light: #f5f8fcdb;
-    out property <color> shade-dark: #0a0d12db;
+    out property <color> shade-dark: #080707db;
 
     public pure function gutter(width: length) -> length {
         max(1.5 * rem, min(4 * rem, width * 0.016 + 0.75 * rem))
