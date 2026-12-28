@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Fired Client
-Comment=Fired Client — Minecraft PvP launcher
+Name=Icy Client
+Comment=Icy Client — Minecraft launcher
 Exec=mako-launcher
 Icon=mako-launcher
 Terminal=false
