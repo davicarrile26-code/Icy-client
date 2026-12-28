@@ -55,7 +55,7 @@ impl Default for Endpoints {
     fn default() -> Self {
         Self {
             microsoft: "https://login.microsoftonline.com/consumers/oauth2/v2.0".into(),
-            microsoft_legacy: "https://login.live.com/oauth20".into(),
+            microsoft_legacy: "https://login.live.com".into(),
             xbox_user: "https://user.auth.xboxlive.com/user/authenticate".into(),
             xsts: "https://xsts.auth.xboxlive.com/xsts/authorize".into(),
             minecraft: "https://api.minecraftservices.com".into(),
@@ -71,7 +71,7 @@ impl Endpoints {
     pub fn local(base: &str) -> Self {
         Self {
             microsoft: format!("{base}/oauth2/v2.0"),
-            microsoft_legacy: format!("{base}/oauth20"),
+            microsoft_legacy: base.to_string(),
             xbox_user: format!("{base}/user/authenticate"),
             xsts: format!("{base}/xsts/authorize"),
             minecraft: base.to_string(),
