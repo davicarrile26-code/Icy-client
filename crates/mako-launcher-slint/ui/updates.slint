@@ -160,6 +160,15 @@ export component UpdateToast inherits Rectangle {
     height: label.preferred-height + 2 * Theme.rem;
     background: @radial-gradient(circle, Theme.a(Theme.bg, 242) 0%, Theme.a(Theme.bg, 204) 55%, Theme.a(Theme.bg, 0) 100%);
 
+    Image {
+        x: 0.875 * Theme.rem;
+        y: (parent.height - 2 * Theme.rem) / 2;
+        width: 2 * Theme.rem;
+        height: 2 * Theme.rem;
+        source: @image-url("../../../launcher/assets/mark.svg");
+        image-fit: contain;
+    }
+
     label := Text {
         x: 3 * Theme.rem;
         y: Theme.rem;
@@ -244,6 +253,15 @@ export component CrashDialog inherits Rectangle {
 
                 HorizontalLayout {
                     height: 2.5 * Theme.rem;
+                    spacing: 0.625 * Theme.rem;
+
+                    Image {
+                        width: 2 * Theme.rem;
+                        height: 2 * Theme.rem;
+                        source: @image-url("../../../launcher/assets/mark.svg");
+                        image-fit: contain;
+                        vertical-alignment: center;
+                    }
 
                     Text {
                         text: "The game crashed";
