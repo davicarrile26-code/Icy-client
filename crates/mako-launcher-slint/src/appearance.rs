@@ -137,7 +137,8 @@ impl Look {
         let mut look = Self::default();
         let palette = &theme.palette;
         if let Some(bg) = palette.bg {
-            look.bg = bg;
+            // Migrate the old Mako navy default to Fired's neutral black.
+            look.bg = if bg == 0x07090d { 0x080707 } else { bg };
         }
         if palette.text.is_some() || palette.text_dim.is_some() {
             look.text = palette.text.unwrap_or(look.text);
@@ -156,6 +157,8 @@ impl Look {
             look.surface_hover_2 = mix(look.surface, look.surface_hover, 0.5);
         }
         if let Some(accent) = palette.accent {
+            // Existing installs may still have the old built-in Mako cyan saved in their theme.
+            let accent = if accent == 0x27a9e1 { 0xf0442e } else { accent };
             look.accent = accent;
             look.accent_hover = mix(accent, 0xffffff, 0.1);
             look.accent_bright = mix(accent, 0xffffff, 0.34);
