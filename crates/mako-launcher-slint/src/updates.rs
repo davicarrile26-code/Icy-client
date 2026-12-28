@@ -190,7 +190,7 @@ pub fn notice(view: &View, ctx: &Context) -> Option<String> {
         Phase::Ready { version } if ctx.auto && !ctx.running => {
             Some(format!("Update {version} ready. Restarting shortly…"))
         }
-        Phase::Installing { .. } => Some("Installing update. Mako Launcher will reopen.".into()),
+        Phase::Installing { .. } => Some("Installing update. Fired Client will reopen.".into()),
         _ => None,
     }
 }
