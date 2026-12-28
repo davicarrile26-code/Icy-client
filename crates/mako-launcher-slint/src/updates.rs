@@ -190,7 +190,7 @@ pub fn notice(view: &View, ctx: &Context) -> Option<String> {
         Phase::Ready { version } if ctx.auto && !ctx.running => {
             Some(format!("Update {version} ready. Restarting shortly…"))
         }
-        Phase::Installing { .. } => Some("Installing update. Mako Launcher will reopen.".into()),
+        Phase::Installing { .. } => Some("Installing update. Fired Client will reopen.".into()),
         _ => None,
     }
 }
@@ -432,7 +432,7 @@ pub fn attach(app: &AppWindow, launcher: Handle) {
     let confirmed = updates.clone();
     let _ = slint::invoke_from_event_loop(move || confirmed.confirm_start());
     if let Some(version) = updated_to {
-        updater.toast(&format!("Updated to Mako Launcher {version}."));
+        updater.toast(&format!("Updated to Fired Client {version}."));
     }
     std::thread::spawn(move || updater.run());
 }
@@ -835,14 +835,14 @@ pub fn fixture(app: &AppWindow, name: &str) -> Option<Result<()>> {
         },
         "update-offline" => Phase::Offline,
         "update-toast-updated" => {
-            toast(app, "Updated to Mako Launcher 0.1.5.", NOTICE_TIME);
+            toast(app, "Updated to Fired Client 0.1.5.", NOTICE_TIME);
             return Some(Ok(()));
         }
         "crash-dialog" | "crash-dialog-shared" | "crash-dialog-copied" => {
             open_crash(
                 app,
                 "crash-2026-11-18_12.00.00-client.txt",
-                "---- Mako Client crash report ----\nMessage: preview",
+                "---- Fired Client crash report ----\nMessage: preview",
                 name != "crash-dialog",
             );
             if name == "crash-dialog-copied" {
