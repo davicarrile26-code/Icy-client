@@ -77,8 +77,9 @@ jobs:
         with:
           name: windows-x64-installer
           path: |
-            .local/launcher-windows/FiredClient-*-setup.exe
-            .local/launcher-windows/FiredClient-*.zip
+            .local/launcher-windows/IcyClient-*-windows-x64-setup.exe
+            .local/launcher-windows/IcyClient-*-windows-x64.zip
+          if-no-files-found: error
           retention-days: 14
 
   linux:
