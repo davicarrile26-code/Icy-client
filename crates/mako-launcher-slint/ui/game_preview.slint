@@ -126,7 +126,7 @@ component BarButton inherits Rectangle {
         border-color: #ffffff2e;
         tip := Text {
             text: root.label;
-            color: white;
+            color: #ff963f;
             font-size: 6 * root.u;
             font-weight: Theme.semibold;
             horizontal-alignment: center;
@@ -236,7 +236,7 @@ component GameParticle inherits Rectangle {
 component BrandLockup inherits Rectangle {
     in property <length> u;
     in property <float> size;
-    in property <color> body: #eef4fa;
+    in property <color> body: #ff963f;
     in property <color> word: #ff7138;
     in property <bool> shadow;
     property <length> mark-h: root.size * 1.45 * root.u;
@@ -304,7 +304,7 @@ component Note inherits Rectangle {
     }
     label := Text {
         text: root.text;
-        color: (ThemeArt.custom-text ? ThemeArt.custom-colour : ThemeArt.game-footer-dark ? #0b0f14 : #f5f8fc).with-alpha(0.8);
+        color: (ThemeArt.custom-text ? ThemeArt.custom-colour : ThemeArt.game-footer-dark ? #ff7a36 : #ff963f).with-alpha(0.8);
         font-size: 5.5 * root.u;
         vertical-alignment: center;
     }
@@ -649,8 +649,8 @@ export component GamePreview inherits Rectangle {
             width: self.r.width;
             height: self.r.height;
             border-width: 2px;
-            border-color: #3d9bff;
-            background: #3d9bff1f;
+            border-color: #ff6a2a;
+            background: #ff6a2a1f;
             border-radius: 3px;
 
             Rectangle {
