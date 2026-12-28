@@ -37,7 +37,7 @@ PACKAGING = CRATE / 'packaging'
 SLINT_BIN = 'mako-launcher-slint'
 DEFAULT_ENDPOINT = 'https://updates.makoclient.com/{channel}/latest.json'
 DELTA_MAX_BYTES = 25 * 1024 * 1024
-DEV_PRODUCT = 'Mako Launcher Dev'
+DEV_PRODUCT = 'Fired Client Dev'
 DEV_IDENTIFIER = 'eu.makomc.launcher.dev'
 SIGNING_VARIABLES = ('TAURI_SIGNING_PRIVATE_KEY', 'TAURI_SIGNING_PRIVATE_KEY_PATH', 'TAURI_SIGNING_PRIVATE_KEY_PASSWORD')
 
@@ -154,14 +154,14 @@ def build_installer(stage, installed, out_file, ver, dev=False):
 
 
 def package_prefix(args):
-    return 'MakoClient-Dev' if args.dev else 'MakoClient'
+    return 'FiredClient-Dev' if args.dev else 'FiredClient'
 
 
 def dev_desktop_entry(source, destination):
     text = source.read_text(encoding='utf-8')
-    if 'Name=Mako Launcher\n' not in text:
-        raise SystemExit(f'{source} has no Name=Mako Launcher line.')
-    destination.write_text(text.replace('Name=Mako Launcher\n', f'Name={DEV_PRODUCT}\n', 1), encoding='utf-8')
+    if 'Name=Fired Client\n' not in text:
+        raise SystemExit(f'{source} has no Name=Fired Client line.')
+    destination.write_text(text.replace('Name=Fired Client\n', f'Name={DEV_PRODUCT}\n', 1), encoding='utf-8')
     destination.chmod(0o644)
 
 
