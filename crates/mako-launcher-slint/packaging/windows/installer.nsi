@@ -18,7 +18,7 @@ SetCompressor /SOLID lzma
   !define PRODUCT "Fired Client"
 !endif
 !define PUBLISHER "Fired Client"
-!define MAIN_EXE "mako-launcher.exe"
+!define MAIN_EXE "fired-client.exe"
 !ifndef IDENTIFIER
   !define IDENTIFIER "eu.makomc.launcher"
 !endif
