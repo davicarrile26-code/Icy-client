@@ -296,26 +296,25 @@ component ReefScene inherits Rectangle {
     property <length> art-height: root.height * (1.06 + 0.04 * drift);
 
     clip: true;
-    background: #050d1c;
+    background: @radial-gradient(circle, #4b160d 0%, #1b0b08 48%, #080707 100%);
 
-    Image {
-        width: root.art-width;
-        height: root.art-height;
-        x: (root.width - root.art-width) / 2 - 0.01 * root.width * root.drift;
-        y: (root.height - root.art-height) / 2 - 0.006 * root.height * root.drift;
-        source: @image-url("../../assets/reef.jpg");
-        image-fit: cover;
+    // Fired's ember glow replaces the old blue underwater scene.
+    Rectangle {
+        width: root.width * 1.35;
+        height: root.height * 1.35;
+        x: -root.width * 0.18 + (root.drift - 0.5) * 18px;
+        y: -root.height * 0.18;
+        background: @radial-gradient(circle, #ff6a1a55 0%, #ff4b1820 38%, #ff4b1800 72%);
+        opacity: 0.72;
     }
 
-    Image {
-        property <float> sway: root.swing(9000);
-        width: root.width * 1.4;
-        height: root.height * 0.8;
-        x: -0.2 * root.width + (sway - 0.5) * 0.04 * root.width;
-        y: -0.1 * root.height;
-        source: @image-url("../../assets/reef-rays.png");
-        image-fit: fill;
-        opacity: 0.55 + 0.45 * sway;
+    Rectangle {
+        width: root.width * 0.9;
+        height: root.height * 0.9;
+        x: root.width * 0.45;
+        y: -root.height * 0.2;
+        background: @radial-gradient(circle, #c52f2044 0%, #c52f2000 72%);
+        opacity: 0.8;
     }
 
     for bubble in root.bubbles: Rectangle {
@@ -327,8 +326,8 @@ component ReefScene inherits Rectangle {
         x: bubble.x * root.width + (u < 0.5 ? 12 * u : 6 - 20 * (u - 0.5)) * 1px;
         y: root.height + 2 * Theme.rem - 1.1 * 1.3 * root.height * u;
         border-width: 1px;
-        border-color: #d2f0ff.with-alpha(0.55 * alpha);
-        background: @radial-gradient(circle, #ffffff.with-alpha(0.7 * alpha) 0%, #b4e6ff.with-alpha(0.08 * alpha) 45%, #b4e6ff.with-alpha(0) 70%);
+        border-color: #ff9b24.with-alpha(0.7 * alpha);
+        background: @radial-gradient(circle, #fff1d6.with-alpha(0.85 * alpha) 0%, #ff6a1a.with-alpha(0.18 * alpha) 45%, #ff4b18.with-alpha(0) 70%);
     }
 }
 
