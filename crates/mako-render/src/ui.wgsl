@@ -14,6 +14,9 @@ struct Screen {
 @group(0) @binding(8) var glint: texture_2d<f32>;
 @group(0) @binding(9) var repeat_sampler: sampler;
 @group(0) @binding(10) var capes: texture_2d<f32>;
+// Separate texture binding for linear glyph-mask sampling. Some OpenGL drivers cannot
+// translate one texture binding paired with both nearest and linear samplers.
+@group(0) @binding(11) var glyphs_linear: texture_2d<f32>;
 
 struct VertexIn {
     @location(0) pos: vec2<f32>,
@@ -149,7 +152,7 @@ fn shade(v: VertexOut) -> vec4<f32> {
         var coverage = textureSampleLevel(glyphs, glyph_sampler, v.uv, 0.0).r;
         if (v.shape.x > 0.5) {
             // A particle shape (`Ui::particle`): turned and scaled, so sampled smoothly.
-            coverage = textureSampleLevel(glyphs, linear_sampler, v.uv, 0.0).r;
+            coverage = textureSampleLevel(glyphs_linear, linear_sampler, v.uv, 0.0).r;
         }
         return vec4<f32>(v.color.rgb, v.color.a * coverage);
     }
