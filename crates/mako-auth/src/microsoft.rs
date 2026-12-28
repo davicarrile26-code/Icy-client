@@ -78,7 +78,7 @@ impl Auth {
         if reply.status.is_success() {
             return tokens(&reply.json(SERVICE)?);
         }
-        Err(AuthError::BrowserUnavailable)
+        Err(AuthError::Status { service: SERVICE, status: reply.status.as_u16() })
     }
 
     pub fn start_device_code(&self, client_id: &str) -> Result<DeviceCode, AuthError> {
