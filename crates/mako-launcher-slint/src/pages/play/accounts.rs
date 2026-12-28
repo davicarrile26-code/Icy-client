@@ -182,7 +182,7 @@ pub fn attach(controller: &Arc<Controller>, app: &AppWindow) {
     });
     state.on_sign_in({
         let controller = controller.clone();
-        move || controller.sign_in(false)
+        move || controller.sign_in(true)
     });
     state.on_sign_in_link({
         let controller = controller.clone();
@@ -302,7 +302,7 @@ impl Controller {
     /// until the new one is signed in.
     pub(super) fn add_account(self: &Arc<Self>) {
         self.in_window(|app| app.global::<AccountState>().set_menu_open(false));
-        self.sign_in(false);
+        self.sign_in(true);
         self.open_dialog();
     }
 
@@ -354,7 +354,7 @@ impl Controller {
             )
         });
         if idle {
-            self.sign_in(false);
+            self.sign_in(true);
         }
     }
 }
