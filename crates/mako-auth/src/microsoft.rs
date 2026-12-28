@@ -102,13 +102,9 @@ impl Auth {
         {
             return Err(AuthError::Unexpected(SERVICE));
         }
-        // Open Microsoft's remote-connect page with the one-time code prefilled.
-        // The generic verification_uri (microsoft.com/link) requires manual entry.
-        let verification_uri = format!(
-            "{}/oauth20_remoteconnect.srf?lc=1033&otc={}",
-            self.endpoints().microsoft_legacy,
-            code.user_code
-        );
+        // Use the verification URI returned by Microsoft. Do not synthesize a legacy
+        // remote-connect URL: Microsoft can change the supported verification page.
+        let verification_uri = code.verification_uri;
         Ok(DeviceCode {
             user_code: code.user_code,
             verification_uri,
@@ -175,7 +171,7 @@ impl Auth {
         client_id: &str,
         refresh_token: &Secret,
     ) -> Result<MicrosoftTokens, AuthError> {
-        let url = format!("{}/token.srf", self.endpoints().microsoft_legacy);
+        let url = format!("{}/oauth20_token.srf", self.endpoints().microsoft_legacy);
         let reply = self.send(self.http().post(url).form(&[
             ("grant_type", "refresh_token"),
             ("client_id", client_id),
@@ -290,7 +286,7 @@ pub(crate) mod tests {
             ("bad_verification_code", AuthError::CodeExpired),
         ] {
             let server = MockServer::start(move |request| match request.path.as_str() {
-                "/oauth2/v2.0/devicecode" => device_reply(0),
+                "/oauth20_connect.srf" => device_reply(0),
                 _ => json(400, json!({"error": error})),
             });
             let auth = auth(&server);
