@@ -1071,7 +1071,7 @@ mod tests {
         assert_eq!(notice(&ready, &manual), None);
         assert_eq!(
             notice(&view(Phase::Installing { version: version() }), &manual).as_deref(),
-            Some("Installing update. Mako Launcher will reopen.")
+            Some("Installing update. Fired Client will reopen.")
         );
         assert_eq!(notice(&view(Phase::Checking), &ctx()), None);
     }
