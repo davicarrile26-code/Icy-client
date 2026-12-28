@@ -167,7 +167,7 @@ fn read(path: Option<&Path>) -> String {
 /// Opens the dialog with a fixed log for the screenshot mode.
 pub fn fixture(app: &AppWindow) {
     let lines = [
-        "[12:00:01] Mako Client 0.2.0 starting",
+        "[12:00:01] Fired Client 0.2.0 starting",
         "[12:00:01] GPU: AMD Radeon 780M (radv), Vulkan 1.3",
         "[12:00:02] Loaded 17 mods from the mod folder",
         "[12:00:02] Theme: Ocean",
