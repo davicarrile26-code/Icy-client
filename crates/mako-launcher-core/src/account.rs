@@ -907,6 +907,31 @@ mod tests {
     }
 
     #[test]
+    fn offline_profile_can_launch_without_microsoft_or_beta_access() {
+        let accounts = Arc::new(Accounts::new(
+            None,
+            false,
+            Endpoints::default(),
+            TokenStore::new(Box::new(MemoryItems::default())),
+            None,
+            None,
+            None,
+        ));
+
+        assert!(accounts.add_offline("bad nickname").is_err());
+        accounts.add_offline("  IcyPlayer  ").unwrap();
+
+        let session = accounts.launch_session().unwrap().unwrap();
+        assert!(session.is_offline());
+        assert_eq!(session.name, "IcyPlayer");
+        assert_eq!(session.access_token.expose(), "offline");
+        assert!(matches!(
+            accounts.view().phase,
+            Phase::SignedIn { ref name, .. } if name == "IcyPlayer"
+        ));
+    }
+
+    #[test]
     fn only_dev_builds_start_the_game_without_an_owner() {
         assert_eq!(DEV_BUILD, cfg!(feature = "dev"));
         let store = || TokenStore::new(Box::new(MemoryItems::default()));
