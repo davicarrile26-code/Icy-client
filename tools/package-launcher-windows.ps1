@@ -19,17 +19,17 @@ switch ($env:PROCESSOR_ARCHITECTURE) {
   "AMD64" { $winFileArch = "windows-x64"; $winPlatform = "windows-x86_64" }
   default { throw "Unsupported Windows architecture: $($env:PROCESSOR_ARCHITECTURE)" }
 }
-$name = "FiredClient-$version-$winFileArch"
+$name = "IcyClient-$version-$winFileArch"
 $keyDir = Join-Path $env:USERPROFILE ".mako"
 $buildArgs = @("build", "--release", "-p", "mako-client", "-p", "mako-launcher")
 $devConfig = $null
 
 if ($Dev) {
   if ($Release) { throw "-Dev cannot be combined with -Release: Dev builds are never published." }
-  $name = "FiredClient-Dev-$version-$winFileArch"
+  $name = "IcyClient-Dev-$version-$winFileArch"
   $buildArgs += @("--features", "mako-client/dev,mako-launcher/dev")
-  $devWindows = @($config.app.windows | ForEach-Object { $_.title = "Fired Client Dev"; $_ })
-  $devConfig = @{ productName = "Fired Client Dev"; identifier = "eu.makomc.launcher.dev"; app = @{ windows = $devWindows } }
+  $devWindows = @($config.app.windows | ForEach-Object { $_.title = "Icy Client Dev"; $_ })
+  $devConfig = @{ productName = "Icy Client Dev"; identifier = "eu.makomc.launcher.dev"; app = @{ windows = $devWindows } }
   $previousTauriConfig = $env:TAURI_CONFIG
   $env:TAURI_CONFIG = $devConfig | ConvertTo-Json -Depth 6 -Compress
   foreach ($variable in @("MAKO_UPDATE_ENDPOINT", "MAKO_UPDATE_PUBKEY", "TAURI_SIGNING_PRIVATE_KEY")) {
