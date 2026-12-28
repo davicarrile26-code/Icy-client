@@ -240,6 +240,7 @@ mod tests {
         });
         let auth = Auth::new(Endpoints::local(&server.base)).unwrap();
         let sign_in = auth.start_browser_sign_in("test-client").unwrap();
+        assert_eq!(sign_in.authorization_url().path(), "/oauth20_authorize.srf");
         let params: std::collections::HashMap<_, _> = sign_in
             .authorization_url()
             .query_pairs()
