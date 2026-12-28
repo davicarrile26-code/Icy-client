@@ -635,7 +635,7 @@ impl Accounts {
     }
 
     pub fn session_for_game(&self, uuid: &str) -> Result<GameSession, String> {
-        if self.client_id.is_none() {
+        if self.client_id.is_none() && self.offline_session().is_none() {
             return Err(NO_SIGN_IN.into());
         }
         if self.active_id().as_deref() != Some(uuid) {
