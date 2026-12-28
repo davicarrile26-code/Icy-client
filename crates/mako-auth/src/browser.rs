@@ -152,7 +152,7 @@ macro_rules! return_page {
             "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">",
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
             $refresh,
-            "<title>", $title, " · Fired Client</title><style>",
+            "<title>", $title, " · Icy Client</title><style>",
             "html,body{margin:0;height:100%;background:#080707;color:#fff1e9;",
             "font:400 16px/1.6 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}",
             "main{min-height:100%;display:flex;flex-direction:column;align-items:center;",
@@ -171,14 +171,14 @@ macro_rules! return_page {
 const SIGNED_IN_PAGE: &str = return_page!(
     "You are signed in",
     "",
-    "Fired Client is back in front and finishes the rest.",
-    "You can close this tab and return to Fired Client."
+    "Icy Client is back in front and finishes the rest.",
+    "You can close this tab and return to Icy Client."
 );
 
 const NOT_SIGNED_IN_PAGE: &str = return_page!(
     "Sign-in did not finish",
     "",
-    "Go back to Fired Client to try again. You can close this tab."
+    "Go back to Icy Client to try again. You can close this tab."
 );
 
 fn respond(stream: &mut TcpStream, signed_in: Option<bool>) {
@@ -192,7 +192,7 @@ fn respond(stream: &mut TcpStream, signed_in: Option<bool>) {
     } else {
         (
             "400 Bad Request",
-            "This sign-in request did not match Fired Client.",
+            "This sign-in request did not match Icy Client.",
         )
     };
     let _ = stream.set_write_timeout(Some(REQUEST_TIMEOUT));
