@@ -229,13 +229,13 @@ fn run_client() -> Result<()> {
     };
     if session.is_none() && OFFLINE_ALLOWED && benchmark.is_none() {
         log::warn!(
-            "No Minecraft account: this development build plays offline as {}. Online servers will refuse to let you in; start the client from Mako Launcher (cargo build --release -p mako-client -p mako-launcher, then ./target/release/mako-launcher) and sign in to play on them.",
+            "No Minecraft account: this development build plays offline as {}. Online servers will refuse to let you in; start the client from Fired Client (cargo build --release -p mako-client -p mako-launcher, then ./target/release/mako-launcher) and sign in to play on them.",
             value("--name").unwrap_or("MakoDev")
         );
     }
     if session.is_none() && !OFFLINE_ALLOWED && benchmark.is_none() {
         bail!(
-            "Start Mako Client from the launcher and sign in with a Microsoft account that owns Minecraft: Java Edition."
+            "Start Fired Client from the launcher and sign in with a Microsoft account that owns Minecraft: Java Edition."
         );
     }
     let name = session
@@ -404,7 +404,7 @@ fn run_client() -> Result<()> {
     }
     if !OFFLINE_ALLOWED && !has_game_files {
         log::error!(
-            "The Minecraft 1.8.9 files were not found. Open Mako Launcher and press Play, and it downloads them from Mojang."
+            "The Minecraft 1.8.9 files were not found. Open Fired Client and press Play, and it downloads them from Mojang."
         );
         telemetry::startup_failed("the Minecraft 1.8.9 files were not found");
         std::process::exit(mako_assets::MISSING_FILES_EXIT_CODE);
