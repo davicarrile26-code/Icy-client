@@ -1633,12 +1633,14 @@ impl UiRenderer {
                     count: None,
                 },
                 texture_entry(10),
+                texture_entry(11),
             ],
         });
         let bind_group = Self::make_bind_group(
             device,
             &layout,
             &screen,
+            &view,
             &view,
             &sampler,
             &gui_view,
@@ -1803,6 +1805,7 @@ impl UiRenderer {
         layout: &wgpu::BindGroupLayout,
         screen: &wgpu::Buffer,
         atlas: &wgpu::TextureView,
+        atlas_linear: &wgpu::TextureView,
         sampler: &wgpu::Sampler,
         gui: &wgpu::TextureView,
         backdrop: &wgpu::TextureView,
@@ -1828,6 +1831,10 @@ impl UiRenderer {
                 wgpu::BindGroupEntry {
                     binding: 1,
                     resource: wgpu::BindingResource::TextureView(atlas),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 11,
+                    resource: wgpu::BindingResource::TextureView(atlas_linear),
                 },
                 wgpu::BindGroupEntry {
                     binding: 2,
@@ -1874,6 +1881,7 @@ impl UiRenderer {
             device,
             &self.layout,
             &self.screen,
+            &self.atlas_view,
             &self.atlas_view,
             &self.sampler,
             &self.gui_view,
