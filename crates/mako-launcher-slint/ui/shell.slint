@@ -21,9 +21,9 @@ component Brand inherits Rectangle {
     property <length> logo-height: 1.75 * Theme.rem;
     property <length> logo-width: min(6 * Theme.rem, root.logo-height * ThemeArt.logo.width / max(1, ThemeArt.logo.height));
     property <length> shown-width: ThemeArt.has-logo ? root.logo-width : root.mark-width;
-    width: root.shown-width + gap.width + mako.preferred-width + client.preferred-width;
+    width: root.shown-width + gap.width + fired.preferred-width + client.preferred-width;
     accessible-role: button;
-    accessible-label: "Mako Launcher home";
+    accessible-label: "Fired Client home";
     accessible-action-default => { root.clicked(); }
 
     if !ThemeArt.has-logo: Image {
@@ -48,11 +48,11 @@ component Brand inherits Rectangle {
         width: 0.875 * Theme.rem;
     }
 
-    mako := Text {
+    fired := Text {
         x: gap.x + gap.width;
         y: (root.height - self.height) / 2 + 1px;
         height: Theme.rem;
-        text: "MAKO ";
+        text: "FIRED ";
         color: ThemeArt.bar.text;
         font-family: Theme.brand-font;
         font-size: Theme.rem;
@@ -62,9 +62,9 @@ component Brand inherits Rectangle {
     }
 
     client := Text {
-        x: mako.x + mako.preferred-width;
-        y: mako.y;
-        height: mako.height;
+        x: fired.x + fired.preferred-width;
+        y: fired.y;
+        height: fired.height;
         text: "CLIENT";
         // Like the BETA badge: the accent where it reads on the bar.
         color: ThemeArt.behind && !ThemeArt.badge-reads ? ThemeArt.bar.text : Theme.accent-bright;
