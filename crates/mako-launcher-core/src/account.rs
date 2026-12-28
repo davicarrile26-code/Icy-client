@@ -174,7 +174,7 @@ fn open_microsoft(url: &str) -> Result<(), AuthError> {
         (
             Some("login.microsoftonline.com"),
             "/consumers/oauth2/v2.0/authorize"
-        ) | (Some("login.live.com"), "/oauth20_authorize.srf") | (
+        ) | (Some("login.live.com"), "/oauth20_authorize.srf" | "/oauth20_remoteconnect.srf") | (
             Some("www.microsoft.com" | "microsoft.com"),
             "/link" | "/devicelogin"
         ) | (Some("aka.ms"), "/devicelogin")
@@ -512,7 +512,7 @@ impl Accounts {
                     ) {
                         return Err(AuthError::Cancelled);
                     }
-                    let _ = open(&code.verification_uri);
+                    open(&code.verification_uri)?;
                     auth.wait_for_device_code(&client_id, &code, &cancelled)?
                 } else {
                     let sign_in = auth.start_browser_sign_in(&client_id)?;
