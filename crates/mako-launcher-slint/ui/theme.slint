@@ -6,9 +6,9 @@ export global Theme {
     // The palette. Rust sets these from the active `.makotheme` (`src/appearance.rs`); the values here are the
     // default look and must equal `Look::default()` there (a test checks it).
     in-out property <color> bg: #080707;
-    in-out property <color> text: #f7f1ee;
-    in-out property <color> soft: #d2c2bc;
-    in-out property <color> muted: #9a8982;
+    in-out property <color> text: #ff963f;
+    in-out property <color> soft: #ff7a36;
+    in-out property <color> muted: #e85a2a;
     in-out property <color> accent: #f0442e;
     in-out property <color> accent-hover: #ff5b2e;
     in-out property <color> accent-bright: #ff963f;
@@ -35,7 +35,7 @@ export global Theme {
     in-out property <color> surface-hover-2: #2a1915;
     /// Card borders. Rust sets it (`src/theme_parts.rs`): the theme's card border, else the text colour at 7 %.
     in-out property <color> edge: #eef4fa12;
-    out property <color> white: #ffffff;
+    out property <color> white: #ff963f;
     out property <color> frame-edge: a(text, 15);
     out property <color> window-hover: a(text, 20);
     out property <color> close-hover: #e81123;
@@ -171,12 +171,12 @@ export global ThemeArt {
 
     out property <Ink> normal-ink: { text: Theme.text, soft: Theme.soft, muted: Theme.muted };
     // `muted` of both must match `LIGHT_MUTED` and `DARK_MUTED` in `src/contrast.rs`.
-    out property <Ink> light-ink: { text: #fff1e6, soft: #e8cfc0, muted: #c5a99b };
-    out property <Ink> dark-ink: { text: #0b0f14, soft: #1c2430, muted: #343e4d };
+    out property <Ink> light-ink: { text: #ff963f, soft: #ff7a36, muted: #e85a2a };
+    out property <Ink> dark-ink: { text: #ff963f, soft: #ff7a36, muted: #e85a2a };
     /// The theme sets its own colour for text over the picture (`palette.picture_text`); the `*-dark` flags
     /// then only pick the scrim colour.
     in property <bool> custom-text;
-    in property <color> custom-colour: #fff1e6;
+    in property <color> custom-colour: #ff963f;
     out property <Ink> custom-ink: { text: custom-colour, soft: custom-colour, muted: custom-colour.with-alpha(0.85) };
     /// Over a picture the top bar is dark glass with light text (`contrast::BAR_GLASS`).
     out property <float> bar-glass: 0.4;
@@ -263,7 +263,7 @@ export struct Drift {
 /// (`src/theme_particles.rs`); `ui/particles.slint` moves them from one clock.
 export global ThemeParticles {
     in property <ParticleShape> shape: ParticleShape.none;
-    in property <color> color: #fff1e6;
+    in property <color> color: #ff963f;
     in property <float> speed: 1;
     in property <[Drift]> drifts;
 }
