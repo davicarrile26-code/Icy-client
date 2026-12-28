@@ -180,7 +180,7 @@ const SIGNED_IN_PAGE: &str = return_page!(
 const NOT_SIGNED_IN_PAGE: &str = return_page!(
     "Sign-in did not finish",
     "",
-    "Go back to Mako Launcher to try again. You can close this tab."
+    "Go back to Fired Client to try again. You can close this tab."
 );
 
 fn respond(stream: &mut TcpStream, signed_in: Option<bool>) {
