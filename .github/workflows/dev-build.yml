@@ -77,8 +77,8 @@ jobs:
         with:
           name: windows-x64-installer
           path: |
-            .local/launcher-windows/MakoClient-*-setup.exe
-            .local/launcher-windows/MakoClient-*.zip
+            .local/launcher-windows/FiredClient-*-setup.exe
+            .local/launcher-windows/FiredClient-*.zip
           retention-days: 14
 
   linux:

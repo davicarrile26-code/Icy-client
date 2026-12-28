@@ -9,7 +9,7 @@ target=x86_64-pc-windows-gnu
 out="$root/.local/launcher-windows"
 conf="$root/crates/mako-launcher/tauri.conf.json"
 version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$conf")"
-name="MakoClient-Dev-$version-windows-x64"
+name="FiredClient-Dev-$version-windows-x64"
 
 unset MAKO_UPDATE_ENDPOINT MAKO_UPDATE_PUBKEY TAURI_SIGNING_PRIVATE_KEY
 export TAURI_CONFIG="$(python3 - "$conf" <<'EOF'
@@ -17,8 +17,8 @@ import json, sys
 config = json.load(open(sys.argv[1]))
 windows = config["app"]["windows"]
 for window in windows:
-    window["title"] = "Mako Launcher Dev"
-print(json.dumps({"productName": "Mako Launcher Dev", "identifier": "eu.makomc.launcher.dev", "app": {"windows": windows}}))
+    window["title"] = "Fired Client Dev"
+print(json.dumps({"productName": "Fired Client Dev", "identifier": "eu.makomc.launcher.dev", "app": {"windows": windows}}))
 EOF
 )"
 
