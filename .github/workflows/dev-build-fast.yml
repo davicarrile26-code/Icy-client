@@ -42,6 +42,6 @@ jobs:
         with:
           name: dev-windows-x64
           path: |
-            .local/launcher-windows/MakoClient-Dev-*-setup.exe
-            .local/launcher-windows/MakoClient-Dev-*.zip
+            .local/launcher-windows/FiredClient-Dev-*-setup.exe
+            .local/launcher-windows/FiredClient-Dev-*.zip
           retention-days: 14
