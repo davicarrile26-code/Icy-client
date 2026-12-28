@@ -480,11 +480,10 @@ impl Accounts {
 
     pub fn sign_in(
         self: &Arc<Self>,
-        via_link: bool,
         returned: impl FnOnce() + Send + 'static,
     ) -> Result<(), String> {
-        // Use Microsoft's device-code flow. It does not send a redirect_uri, so it works
-        // with the public Minecraft Launcher client ID without a per-install localhost URI.
+        // Always use Microsoft's device-code flow. It does not send a redirect_uri, so it
+        // works with the public Minecraft Launcher client ID without a per-install callback.
         self.sign_in_with(true, open_microsoft, returned)
     }
 
