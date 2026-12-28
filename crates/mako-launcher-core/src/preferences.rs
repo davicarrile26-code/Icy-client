@@ -70,7 +70,7 @@ impl Recovery {
     pub fn warning(self) -> Option<String> {
         if let Some(api) = self.next_api {
             return Some(format!(
-                "The game crashed in safe mode too, so the next start uses {}. If it works, press Turn them back on: Mako keeps {} for you. Updating your graphics driver may help as well.",
+                "The game crashed in safe mode too, so the next start uses {}. If it works, press Turn them back on: Fired Client keeps {} for you. Updating your graphics driver may help as well.",
                 api.label(),
                 api.label()
             ));
@@ -79,7 +79,7 @@ impl Recovery {
             return None;
         }
         let mut warning = String::from(
-            "The game crashed twice in a row, so Mako is in safe mode. All mods are off and graphics are on default settings. Nothing was deleted.",
+            "The game crashed twice in a row, so Fired Client is in safe mode. All mods are off and graphics are on default settings. Nothing was deleted.",
         );
         if self.api_dropped {
             warning.push_str(" The graphics API is back on automatic.");
