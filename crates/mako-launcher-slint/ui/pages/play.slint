@@ -505,7 +505,7 @@ component VersionCardView inherits Rectangle {
     background: touch.has-hover && root.card.ready ? Theme.surface-3 : Theme.surface-2;
     animate background { duration: Theme.fast; }
     accessible-role: button;
-    accessible-label: "Fired " + root.card.name;
+    accessible-label: "Icy " + root.card.name;
     accessible-enabled: root.card.ready;
     accessible-action-default => { root.chosen(); }
 
@@ -841,7 +841,7 @@ export component PlayPage inherits Rectangle {
             vertical-stretch: 1;
             min-height: 17 * Theme.rem;
 
-            // A custom theme picture takes the place of Fired's built-in ember backdrop.
+            // A custom theme picture takes the place of Icy's built-in ember backdrop.
             if ThemeArt.has-background: Rectangle {
                 border-radius: Theme.radius-lg;
                 clip: true;
