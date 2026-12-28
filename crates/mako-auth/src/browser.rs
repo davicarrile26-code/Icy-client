@@ -157,12 +157,10 @@ macro_rules! return_page {
             "font:400 16px/1.6 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}",
             "main{min-height:100%;display:flex;flex-direction:column;align-items:center;",
             "justify-content:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center}",
-            "svg{width:min(260px,70vw);height:auto}",
             "h1{margin:8px 0 0;font-size:26px;font-weight:600}",
             "p{margin:0;color:#9fb7d6}",
             "a{color:#5aa2ff}",
             "</style></head><body><main>",
-            include_str!("../../../web/assets/mako-logo-on-dark.svg"),
             "<h1>", $title, "</h1>",
             $("<p>", $line, "</p>",)+
             "</main></body></html>"
