@@ -115,6 +115,8 @@ const MIB: u64 = 1024 * 1024;
 pub enum RenderError {
     #[error("no suitable graphics adapter: {0}")]
     Adapter(#[from] wgpu::RequestAdapterError),
+    #[error("Windows selected the software graphics adapter {0}; trying another graphics API")]
+    SoftwareAdapter(String),
     #[error("cannot open graphics device: {0}")]
     Device(#[from] wgpu::RequestDeviceError),
     #[error("the surface is not supported by the adapter")]
@@ -544,7 +546,9 @@ pub fn backend_candidates_preferring(preferred: wgpu::Backends) -> Vec<wgpu::Bac
 fn preferred_backends(from_env: Option<wgpu::Backends>, windows: bool) -> Vec<wgpu::Backends> {
     match from_env {
         Some(backends) => vec![backends],
-        None if windows => vec![wgpu::Backends::DX12, wgpu::Backends::all()],
+        // Older Radeon cards may expose their working driver through OpenGL,
+        // while DX12 can expose only Microsoft's software adapter.
+        None if windows => vec![wgpu::Backends::GL, wgpu::Backends::VULKAN, wgpu::Backends::DX12],
         None => vec![wgpu::Backends::all()],
     }
 }
@@ -718,15 +722,27 @@ async fn find_gpu(
         .request_adapter(&wgpu::RequestAdapterOptions {
             power_preference: wgpu::PowerPreference::HighPerformance,
             compatible_surface: surface,
-            ..Default::default()
+            force_fallback_adapter: false,
         })
         .await?;
     let adapter_time = begun.elapsed();
+    let adapter_info = adapter.get_info();
+    log::info!(
+        "selected graphics adapter: {} ({:?}, {:?}, driver {} {})",
+        adapter_info.name,
+        adapter_info.backend,
+        adapter_info.device_type,
+        adapter_info.driver,
+        adapter_info.driver_info
+    );
+    if cfg!(windows) && adapter_info.device_type == wgpu::DeviceType::Cpu {
+        return Err(RenderError::SoftwareAdapter(adapter_info.name));
+    }
     let (device, queue) = open_device(&adapter).await?;
     let gpu = Gpu {
         device,
         queue,
-        adapter_info: adapter.get_info(),
+        adapter_info,
         multi_draw: multi_draw_supported(&adapter),
     };
     Ok(FoundGpu {
@@ -822,7 +838,11 @@ impl EarlyGpu {
 
     /// Whether `backends` can still open after the early attempt ended with `error`.
     pub fn worth_retrying(backends: wgpu::Backends, error: Option<&RenderError>) -> bool {
-        backends != wgpu::Backends::DX12 || !matches!(error, Some(RenderError::Adapter(_)))
+        backends != wgpu::Backends::DX12
+            || !matches!(
+                error,
+                Some(RenderError::Adapter(_) | RenderError::SoftwareAdapter(_))
+            )
     }
 
     pub fn attach(
@@ -3151,11 +3171,11 @@ mod tests {
     }
 
     #[test]
-    fn windows_tries_dx12_first_and_the_environment_wins() {
+    fn windows_tries_opengl_then_vulkan_then_dx12_and_the_environment_wins() {
         use wgpu::Backends;
         assert_eq!(
             preferred_backends(None, true),
-            [Backends::DX12, Backends::all()]
+            [Backends::GL, Backends::VULKAN, Backends::DX12]
         );
         assert_eq!(preferred_backends(None, false), [Backends::all()]);
         assert_eq!(
@@ -3178,6 +3198,9 @@ mod tests {
             .expect_err("an instance without backends has no adapter");
         assert!(!EarlyGpu::worth_retrying(Backends::DX12, Some(&missing)));
         assert!(EarlyGpu::worth_retrying(Backends::all(), Some(&missing)));
+        let software = RenderError::SoftwareAdapter("Microsoft Basic Render Driver".into());
+        assert!(!EarlyGpu::worth_retrying(Backends::DX12, Some(&software)));
+        assert!(EarlyGpu::worth_retrying(Backends::GL, Some(&software)));
         let surface = RenderError::UnsupportedSurface;
         assert!(EarlyGpu::worth_retrying(Backends::DX12, Some(&surface)));
         assert!(EarlyGpu::worth_retrying(Backends::DX12, None));
@@ -3189,15 +3212,15 @@ mod tests {
         let windows = || preferred_backends(None, true);
         assert_eq!(
             with_preferred(Backends::VULKAN, windows()),
-            [Backends::VULKAN, Backends::DX12, Backends::all()]
+            [Backends::VULKAN, Backends::GL, Backends::DX12]
         );
         assert_eq!(
             with_preferred(Backends::DX12, windows()),
-            [Backends::DX12, Backends::all()]
+            [Backends::DX12, Backends::GL, Backends::VULKAN]
         );
         assert_eq!(
             with_preferred(Backends::GL, preferred_backends(None, false)),
-            [Backends::GL, Backends::all()]
+            [Backends::GL, Backends::VULKAN, Backends::DX12]
         );
     }
 
