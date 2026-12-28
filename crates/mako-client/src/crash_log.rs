@@ -142,6 +142,8 @@ fn hide_host(text: &str, host: &str) -> String {
 
 fn clean(line: &str, hosts: &VecDeque<String>) -> String {
     let mut line = mako_auth::redact(line);
+    // Keep internal crate names out of the user-facing Icy Client crash report.
+    line = line.replace("mako_", "icy_");
     if let Some(at) = line.find(CONNECTING) {
         line.truncate(at + CONNECTING.len());
         line.push_str(HIDDEN_SERVER);
