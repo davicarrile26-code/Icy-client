@@ -15,7 +15,7 @@ use crate::beta::{self, Beta};
 use crate::keychain::TokenStore;
 use crate::roster::Roster;
 
-pub const DEFAULT_CLIENT_ID: &str = "da60a994-91b6-429f-b875-ae0dbd7a5baa";
+pub const DEFAULT_CLIENT_ID: &str = "00000000402b5328";
 const REFRESH_MARGIN: Duration = Duration::from_secs(60 * 60);
 const OWNER_FRESH: Duration = Duration::from_secs(15 * 60);
 const WARM_AFTER: Duration = Duration::from_secs(3 * 60);
