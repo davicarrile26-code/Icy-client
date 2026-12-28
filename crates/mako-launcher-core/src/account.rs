@@ -22,7 +22,7 @@ const WARM_AFTER: Duration = Duration::from_secs(3 * 60);
 const MAX_SKIN_BYTES: u64 = 256 * 1024;
 const NO_SIGN_IN: &str =
     "This build of the launcher has no Microsoft sign-in, so it cannot start the game.";
-const BETA_REQUIRED: &str = "Mako is not open for your account right now. Check again later.";
+const BETA_REQUIRED: &str = "Fired Client beta access is not available for this account right now. Try again later.";
 const BETA_CHECKING: &str = "Checking your beta access. Try again in a moment.";
 const KEYCHAIN_REMOVE: &str = "The saved sign-in could not be removed from the system keychain.";
 const NOT_LISTED: &str = "That account is not in the list.";
