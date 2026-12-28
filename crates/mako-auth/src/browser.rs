@@ -36,7 +36,7 @@ impl Auth {
             .local_addr()
             .map_err(|_| AuthError::BrowserUnavailable)?
             .port();
-        let redirect = Url::parse(&format!("http://localhost:{port}/"))
+        let redirect = Url::parse(&format!("http://localhost:{port}"))
             .map_err(|_| AuthError::BrowserUnavailable)?;
         let state = random_secret()?;
         let mut authorization = Url::parse(&format!("{}/authorize.srf", self.endpoints().microsoft_legacy))
@@ -248,7 +248,7 @@ mod tests {
             .into_owned()
             .collect();
         let port = sign_in.redirect.port().unwrap();
-        assert_eq!(params["redirect_uri"], format!("http://localhost:{port}/"));
+        assert_eq!(params["redirect_uri"], format!("http://localhost:{port}"));
         assert_eq!(params["client_id"], "test-client");
         assert_eq!(params["prompt"], "select_account");
         let target = format!("/?code=VALID-CODE&state={}", params["state"]);
