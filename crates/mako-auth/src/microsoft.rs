@@ -4,7 +4,7 @@ use serde::Deserialize;
 
 use crate::{Auth, AuthError, BrowserSignIn, Secret, valid_token};
 
-pub const SCOPE: &str = "service::user.auth.xboxlive.com::MBI_SSL";
+pub const SCOPE: &str = "XboxLive.signin offline_access";
 const SERVICE: &str = "Microsoft sign-in";
 const SLOW_DOWN: Duration = Duration::from_secs(5);
 const MAX_INTERVAL: Duration = Duration::from_secs(60);
@@ -96,14 +96,22 @@ impl Auth {
         }
         let code: DeviceCodeReply = reply.json(SERVICE)?;
         if !readable(&code.user_code, 32)
+            || !code.user_code.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
             || !readable(&code.verification_uri, 256)
             || !valid_token(code.device_code.expose())
         {
             return Err(AuthError::Unexpected(SERVICE));
         }
+        // Open Microsoft's remote-connect page with the one-time code prefilled.
+        // The generic verification_uri (microsoft.com/link) requires manual entry.
+        let verification_uri = format!(
+            "{}/oauth20_remoteconnect.srf?lc=1033&otc={}",
+            self.endpoints().microsoft_legacy,
+            code.user_code
+        );
         Ok(DeviceCode {
             user_code: code.user_code,
-            verification_uri: code.verification_uri,
+            verification_uri,
             expires_in: Duration::from_secs(code.expires_in).min(MAX_LIFETIME),
             interval: Duration::from_secs(code.interval.unwrap_or(5)).min(MAX_INTERVAL),
             device_code: code.device_code,
@@ -262,7 +270,10 @@ pub(crate) mod tests {
         let auth = auth(&server);
         let code = auth.start_device_code(CLIENT).unwrap();
         assert_eq!(code.user_code, "ABCD-1234");
-        assert_eq!(code.verification_uri, "https://www.microsoft.com/link");
+        assert_eq!(
+            code.verification_uri,
+            format!("{}/oauth20_remoteconnect.srf?lc=1033&otc=ABCD-1234", server.base)
+        );
         assert!(!format!("{code:?}").contains("DEVICE-CODE"));
         let tokens = auth.wait_for_device_code(CLIENT, &code, &|| false).unwrap();
         assert_eq!(tokens.access_token.expose(), "MS-ACCESS");
