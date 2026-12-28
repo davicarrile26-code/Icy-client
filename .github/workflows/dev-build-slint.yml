@@ -2,7 +2,7 @@ name: Dev build (Slint)
 
 # Manual only. Builds the Dev build of the Slint launcher (offline play, no sign-in, updater off, 1.21.11 offered) as a
 # Windows installer and zip and a Linux AppImage. Unsigned, never published: the files stay workflow artifacts.
-# It installs next to the normal launcher (product "Mako Launcher Dev", identifier eu.makomc.launcher.dev).
+# It installs next to the normal launcher (product "Fired Client Dev", identifier eu.makomc.launcher.dev).
 on:
   workflow_dispatch:
     inputs:
