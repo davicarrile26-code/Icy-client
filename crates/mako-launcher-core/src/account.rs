@@ -174,7 +174,7 @@ fn open_microsoft(url: &str) -> Result<(), AuthError> {
         (
             Some("login.microsoftonline.com"),
             "/consumers/oauth2/v2.0/authorize"
-        ) | (
+        ) | (Some("login.live.com"), "/oauth20_authorize.srf") | (
             Some("www.microsoft.com" | "microsoft.com"),
             "/link" | "/devicelogin"
         ) | (Some("aka.ms"), "/devicelogin")
