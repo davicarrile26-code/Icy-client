@@ -23,6 +23,7 @@ reqwest = { version = "0.13", default-features = false, features = ["blocking", 
 semver = "1"
 serde.workspace = true
 serde_json.workspace = true
+md-5 = "0.10"
 sha1 = "0.11"
 sha2 = "0.11"
 thiserror.workspace = true

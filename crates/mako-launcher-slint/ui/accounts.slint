@@ -29,6 +29,7 @@ export global AccountState {
     in property <bool> canceling;
     in property <string> user-code;
     in property <string> verification;
+    in-out property <string> offline-name;
 
     in-out property <bool> menu-open;
     in-out property <bool> dialog-open;
@@ -40,6 +41,7 @@ export global AccountState {
     callback switch-account(string);
     callback remove-account(string);
     callback add-account();
+    callback add-offline-account(string);
 }
 
 component Icon inherits Path {
@@ -427,10 +429,29 @@ export component SignInDialog inherits Rectangle {
                     }
                 }
 
+                Text {
+                    text: "Or use an offline account (single-player and offline-mode servers only).";
+                    color: Theme.soft;
+                    font-size: 0.8125 * Theme.rem;
+                    wrap: word-wrap;
+                }
+
+                TextInput {
+                    text <=> AccountState.offline-name;
+                    placeholder-text: "Minecraft nickname";
+                    width: 100%;
+                }
+
                 HorizontalLayout {
                     spacing: Theme.rem;
                     alignment: start;
                     height: 2.5 * Theme.rem;
+
+                    TextAction {
+                        label: "Use offline account";
+                        enabled: AccountState.offline-name != "" && !AccountState.busy;
+                        clicked => { AccountState.add-offline-account(AccountState.offline-name); }
+                    }
 
                     if !AccountState.waiting: MicrosoftButton {
                         label: AccountState.browser ? "Finish in your browser"

@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use base64::Engine;
+use md5::{Digest, Md5};
 use mako_auth::channel::{AccountInfo, AddProgress};
 use mako_auth::{Account, Auth, AuthError, Endpoints, GameSession};
 use serde::Serialize;
@@ -294,6 +295,7 @@ impl Accounts {
     }
 
     pub fn launch_session(&self) -> Result<Option<GameSession>, String> {
+        if let Some(session) = self.offline_session() { return Ok(Some(session)); }
         if self.dev_build
             && !self
                 .with(|inner| matches!(inner.phase, Phase::SignedIn { .. }))
@@ -310,6 +312,29 @@ impl Accounts {
             }
         }
         self.session_for_launch().map(Some)
+    }
+
+    fn offline_session(&self) -> Option<GameSession> {
+        let entry = self.with(|inner| inner.roster.active_entry().cloned()).flatten()?;
+        entry.offline.then(|| GameSession::offline(entry.name, entry.uuid))
+    }
+
+    pub fn add_offline(self: &Arc<Self>, name: &str) -> Result<(), String> {
+        let name = name.trim();
+        if !mako_protocol::play::players::valid_player_name(name) {
+            return Err("Use a valid Minecraft nickname (3–16 letters, numbers or underscores).".into());
+        }
+        let mut digest = Md5::digest(format!("OfflinePlayer:{name}").as_bytes());
+        digest[6] = (digest[6] & 0x0f) | 0x30;
+        digest[8] = (digest[8] & 0x3f) | 0x80;
+        let uuid = digest.iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+        let added = self.with(|inner| inner.roster.add_offline(&uuid, name)).unwrap_or(false);
+        if !added { return Err("The account list is full or the nickname is invalid.".into()); }
+        self.beta.forget();
+        self.next_attempt(Phase::SignedIn { name: name.to_owned(), uuid, head: None });
+        self.with(|inner| { inner.account = None; inner.verified = None; inner.warning = None; });
+        self.persist_roster();
+        Ok(())
     }
 
     fn auth(&self) -> Result<Auth, AuthError> {
@@ -632,9 +657,7 @@ impl Accounts {
             self.next_attempt(Phase::SignedOut);
         }
         let session = self.session_for_launch()?;
-        if !self.dev_build {
-            self.wait_for_beta()?;
-        }
+        if !self.dev_build && !session.is_offline() { self.wait_for_beta()?; }
         Ok(session)
     }
 
@@ -653,6 +676,12 @@ impl Accounts {
     }
 
     pub fn restore(self: &Arc<Self>) {
+        if let Some(session) = self.offline_session() {
+            self.beta.forget();
+            self.next_attempt(Phase::SignedIn { name: session.name, uuid: session.uuid, head: None });
+            self.with(|inner| { inner.account = None; inner.verified = None; inner.warning = None; });
+            return;
+        }
         let Some(client_id) = self.client_id.clone() else {
             return;
         };
@@ -701,6 +730,7 @@ impl Accounts {
     }
 
     fn session_for_launch(&self) -> Result<GameSession, String> {
+        if let Some(session) = self.offline_session() { return Ok(session); }
         self.verified_session(true, OWNER_FRESH)
     }
 

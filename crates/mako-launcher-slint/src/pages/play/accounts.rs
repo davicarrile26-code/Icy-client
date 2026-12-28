@@ -204,6 +204,10 @@ pub fn attach(controller: &Arc<Controller>, app: &AppWindow) {
         let controller = controller.clone();
         move || controller.add_account()
     });
+    state.on_add_offline_account({
+        let controller = controller.clone();
+        move |name| controller.add_offline_account(name.to_string())
+    });
 }
 
 impl Controller {
@@ -300,6 +304,15 @@ impl Controller {
         self.in_window(|app| app.global::<AccountState>().set_menu_open(false));
         self.sign_in(false);
         self.open_dialog();
+    }
+
+    pub(super) fn add_offline_account(self: &Arc<Self>, name: String) {
+        self.work(Pending::Account, move |handle| {
+            let accounts = crate::launcher::lock(handle)?.accounts_for_change()?;
+            accounts.add_offline(&name).map_err(anyhow::Error::msg)?;
+            Ok(Some("Offline account added.".into()))
+        });
+        self.close_dialog();
     }
 
     /// Runs on every new snapshot. Closes the dialog when a sign-in finishes, and starts the game that was waiting
