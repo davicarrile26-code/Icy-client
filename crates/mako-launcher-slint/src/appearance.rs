@@ -156,9 +156,10 @@ impl Look {
             look.surface_3 = mix(look.surface, look.surface_hover, 0.58);
             look.surface_hover_2 = mix(look.surface, look.surface_hover, 0.5);
         }
+        let legacy_cyan = palette.accent == Some(0x27a9e1);
         if let Some(accent) = palette.accent {
             // Existing installs may still have the old built-in Mako cyan saved in their theme.
-            let accent = if accent == 0x27a9e1 { 0xf0442e } else { accent };
+            let accent = if legacy_cyan { 0xf0442e } else { accent };
             look.accent = accent;
             look.accent_hover = mix(accent, 0xffffff, 0.1);
             look.accent_bright = mix(accent, 0xffffff, 0.34);
@@ -173,8 +174,10 @@ impl Look {
             look.banner_top = mix(look.accent_deep, look.bg, 0.62);
             look.banner_mid = mix(look.accent_deep, look.bg, 0.78);
         }
-        look.accent_hover = palette.accent_hover.unwrap_or(look.accent_hover);
-        look.accent_bright = palette.accent_bright.unwrap_or(look.accent_bright);
+        if !legacy_cyan {
+            look.accent_hover = palette.accent_hover.unwrap_or(look.accent_hover);
+            look.accent_bright = palette.accent_bright.unwrap_or(look.accent_bright);
+        }
         if let Some(danger) = palette.danger {
             look.bad = danger;
             look.bad_soft = mix(danger, 0xffffff, 0.6);
