@@ -25,7 +25,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-// The Windows exe carries the Mako icon and the version info the Apps list and file properties show.
+// The Windows exe carries the launcher icon and Fired Client version info shown in file properties.
 fn embed_windows_resources(version: &str) -> Result<(), Box<dyn std::error::Error>> {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return Ok(());
@@ -52,10 +52,10 @@ fn embed_windows_resources(version: &str) -> Result<(), Box<dyn std::error::Erro
     let mut resource = tauri_winres::WindowsResource::new();
     resource
         .set_icon("assets/icon.ico")
-        .set("FileDescription", "Mako Launcher")
-        .set("ProductName", "Mako Launcher")
-        .set("CompanyName", "Mako Client")
-        .set("LegalCopyright", "Copyright \u{a9} 2026 Mako Client")
+        .set("FileDescription", "Fired Client")
+        .set("ProductName", "Fired Client")
+        .set("CompanyName", "Fired Client")
+        .set("LegalCopyright", "Copyright \u{a9} 2026 Fired Client")
         .set("OriginalFilename", "mako-launcher.exe")
         .set("FileVersion", version)
         .set("ProductVersion", version)
