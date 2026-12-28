@@ -85,30 +85,30 @@ pub struct Look {
 impl Default for Look {
     fn default() -> Self {
         Self {
-            bg: 0x080707,
-            text: 0xff963f,
-            soft: 0xff7a36,
-            muted: 0xe85a2a,
-            accent: 0xf0442e,
-            accent_hover: 0xff5b2e,
-            accent_bright: 0xff963f,
-            accent_deep: 0xc52f20,
-            accent_muted: 0x4b1b17,
-            accent_low: 0x70251a,
-            accent_shade: 0x260d0a,
-            run_top: 0x552017,
-            run_bottom: 0x32130f,
-            start_top: 0xf04a2d,
-            start_bottom: 0xb92b1b,
-            banner_top: 0x4b1b13,
-            banner_mid: 0x24100d,
-            bad: 0xff6b78,
-            bad_soft: 0xffc4ca,
-            surface: 0x110d0c,
-            surface_2: 0x1b1412,
-            surface_3: 0x261a16,
-            surface_hover: 0x38221b,
-            surface_hover_2: 0x2a1915,
+            bg: 0x07090d,
+            text: 0xe6f4ff,
+            soft: 0xb8d2e1,
+            muted: 0x8fb2c6,
+            accent: 0x27a9e1,
+            accent_hover: 0x2594ff,
+            accent_bright: 0x6bc8f2,
+            accent_deep: 0x1688ff,
+            accent_muted: 0x14384c,
+            accent_low: 0x102b3a,
+            accent_shade: 0x061018,
+            run_top: 0x0c3650,
+            run_bottom: 0x081f30,
+            start_top: 0x2594ff,
+            start_bottom: 0x126fc2,
+            banner_top: 0x061018,
+            banner_mid: 0x0a1822,
+            bad: 0xe74c5c,
+            bad_soft: 0xffb3bc,
+            surface: 0x0a1822,
+            surface_2: 0x173447,
+            surface_3: 0x244b61,
+            surface_hover: 0x2d6079,
+            surface_hover_2: 0x1c3e52,
             panel_alpha: 255,
             radius: 10.0,
             radius_lg: 14.0,
@@ -137,8 +137,7 @@ impl Look {
         let mut look = Self::default();
         let palette = &theme.palette;
         if let Some(bg) = palette.bg {
-            // Migrate the old Mako navy default to Fired's neutral black.
-            look.bg = if bg == 0x07090d { 0x080707 } else { bg };
+            look.bg = bg;
         }
         if palette.text.is_some() || palette.text_dim.is_some() {
             look.text = palette.text.unwrap_or(look.text);
@@ -156,23 +155,7 @@ impl Look {
             look.surface_3 = mix(look.surface, look.surface_hover, 0.58);
             look.surface_hover_2 = mix(look.surface, look.surface_hover, 0.5);
         }
-        let legacy_cyan = palette.accent == Some(0x27a9e1);
-        if legacy_cyan {
-            // Existing installations may have the original Mako cyan theme selected.
-            // Keep the theme selectable, but migrate its old blue/white launcher palette to Fired.
-            look.bg = 0x080707;
-            look.text = 0xff963f;
-            look.soft = 0xff7a36;
-            look.muted = 0xe85a2a;
-            look.surface = 0x110d0c;
-            look.surface_2 = 0x1b1412;
-            look.surface_3 = 0x261a16;
-            look.surface_hover = 0x38221b;
-            look.surface_hover_2 = 0x2a1915;
-        }
         if let Some(accent) = palette.accent {
-            // Existing installs may still have the old built-in Mako cyan saved in their theme.
-            let accent = if legacy_cyan { 0xf0442e } else { accent };
             look.accent = accent;
             look.accent_hover = mix(accent, 0xffffff, 0.1);
             look.accent_bright = mix(accent, 0xffffff, 0.34);
@@ -187,10 +170,8 @@ impl Look {
             look.banner_top = mix(look.accent_deep, look.bg, 0.62);
             look.banner_mid = mix(look.accent_deep, look.bg, 0.78);
         }
-        if !legacy_cyan {
-            look.accent_hover = palette.accent_hover.unwrap_or(look.accent_hover);
-            look.accent_bright = palette.accent_bright.unwrap_or(look.accent_bright);
-        }
+        look.accent_hover = palette.accent_hover.unwrap_or(look.accent_hover);
+        look.accent_bright = palette.accent_bright.unwrap_or(look.accent_bright);
         if let Some(danger) = palette.danger {
             look.bad = danger;
             look.bad_soft = mix(danger, 0xffffff, 0.6);
@@ -205,13 +186,9 @@ impl Look {
         if let Some(radius) = theme.parts.card.radius {
             look.radius_lg = radius;
         }
-        look.gradient = if legacy_cyan {
-            None
-        } else {
-            theme
-                .gradient
-                .map(|gradient| (gradient.from, gradient.to, gradient.angle_deg))
-        };
+        look.gradient = theme
+            .gradient
+            .map(|gradient| (gradient.from, gradient.to, gradient.angle_deg));
         look
     }
 
