@@ -27,7 +27,7 @@ pub enum GraphicsApi {
 impl GraphicsApi {
     pub const fn offered() -> &'static [Self] {
         if cfg!(windows) {
-            &[Self::Dx12, Self::Vulkan]
+            &[Self::Dx12, Self::Vulkan, Self::Gl]
         } else {
             &[Self::Vulkan, Self::Gl]
         }
@@ -523,8 +523,25 @@ mod tests {
 
     #[test]
     fn a_crash_in_safe_mode_moves_to_the_other_graphics_api_which_stays() {
-        let [first, second] = GraphicsApi::offered() else {
-            panic!("two graphics APIs are offered");
+        let offered = GraphicsApi::offered();
+        let [first, second, third] = offered else {
+            // Windows offers DirectX 12, Vulkan and OpenGL; other platforms offer Vulkan and OpenGL.
+            let [first, second] = offered else { panic!("at least two graphics APIs are offered") };
+            let mut preferences = Preferences::default();
+            preferences.record_session(true);
+            preferences.record_session(true);
+            assert!(preferences.safe_mode);
+            assert_eq!(preferences.graphics_api, None);
+            let recovery = preferences.record_session(true);
+            assert_eq!(recovery.next_api, Some(*second));
+            assert!(recovery.warning().unwrap().contains(second.label()));
+            assert_eq!(preferences.graphics_api, Some(*second));
+            assert_eq!(preferences.record_session(false), Recovery::default());
+            preferences.leave_safe_mode();
+            assert_eq!(preferences.graphics_api, Some(*second));
+            preferences.safe_mode = true;
+            assert_eq!(preferences.record_session(true).next_api, Some(*first));
+            return;
         };
         let mut preferences = Preferences::default();
         preferences.record_session(true);
@@ -539,7 +556,7 @@ mod tests {
         preferences.leave_safe_mode();
         assert_eq!(preferences.graphics_api, Some(*second));
         preferences.safe_mode = true;
-        assert_eq!(preferences.record_session(true).next_api, Some(*first));
+        assert_eq!(preferences.record_session(true).next_api, Some(*third));
     }
 
     #[test]
