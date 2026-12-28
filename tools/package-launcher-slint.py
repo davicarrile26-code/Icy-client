@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Package the Slint launcher (plan row 13, docs/plans/2026-12-08-slint-launcher.md).
 
-The crate builds `mako-launcher-slint`; this tool installs it under the name `mako-launcher(.exe)`, which shortcuts,
+The crate builds `mako-launcher-slint`; this tool installs it under the stable internal filename `mako-launcher(.exe)`, which shortcuts,
 the delta file list and the 0.1.x updater expect. The version comes from crates/mako-launcher/tauri.conf.json, like
 the launcher's own build script.
 
@@ -13,7 +13,7 @@ AppImage with `cargo tauri signer sign --app-version`, using the key in TAURI_SI
 and TAURI_SIGNING_PRIVATE_KEY_PASSWORD. Nothing here reads or stores key material.
 
 --dev builds the Dev launcher: cargo features mako-client/dev and mako-launcher-slint/dev (offline play, 1.21.11,
-updater off) under the product name "Fired Client Dev" and the identifier eu.makomc.launcher.dev, with its own install
+updater off) under the product name "Icy Client Dev" and the identifier eu.makomc.launcher.dev, with its own install
 folder, shortcuts and uninstall entry, so it installs next to the normal app and never touches it. Files are named
 FiredClient-Dev-<version>-... A Dev build is never published, so --dev with --release is an error.
 """
@@ -37,7 +37,7 @@ PACKAGING = CRATE / 'packaging'
 SLINT_BIN = 'mako-launcher-slint'
 DEFAULT_ENDPOINT = 'https://updates.makoclient.com/{channel}/latest.json'
 DELTA_MAX_BYTES = 25 * 1024 * 1024
-DEV_PRODUCT = 'Fired Client Dev'
+DEV_PRODUCT = 'Icy Client Dev'
 DEV_IDENTIFIER = 'eu.makomc.launcher.dev'
 SIGNING_VARIABLES = ('TAURI_SIGNING_PRIVATE_KEY', 'TAURI_SIGNING_PRIVATE_KEY_PATH', 'TAURI_SIGNING_PRIVATE_KEY_PASSWORD')
 
@@ -154,7 +154,7 @@ def build_installer(stage, installed, out_file, ver, dev=False):
 
 
 def package_prefix(args):
-    return 'FiredClient-Dev' if args.dev else 'FiredClient'
+    return 'IcyClient-Dev' if args.dev else 'IcyClient'
 
 
 def dev_desktop_entry(source, destination):
