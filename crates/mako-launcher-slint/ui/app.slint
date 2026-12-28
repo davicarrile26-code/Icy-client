@@ -25,7 +25,7 @@ export { StudioVariants, StudioParts, PartColorRow, PartNumberRow, PartSwatch, T
 
 export component AppWindow inherits Window {
     in property <string> version;
-    in property <string> product-name: "Mako Launcher";
+    in property <string> product-name: "Fired Client";
     in property <bool> show-servers: false;
     /// A left press on the empty part of the top bar.
     callback title-bar-pressed();
@@ -55,7 +55,7 @@ export component AppWindow inherits Window {
     }
 
     title: root.studio-only ? "Theme Studio" : root.product-name;
-    icon: @image-url("../../../launcher/assets/mark.svg");
+    icon: @image-url("../../../launcher/assets/fired-icon.png");
     no-frame: true;
     resize-border-width: 6px;
     // The studio's own window is wider, so its live preview shows the launcher close to its real size.
