@@ -157,6 +157,16 @@ impl Look {
             look.surface_hover_2 = mix(look.surface, look.surface_hover, 0.5);
         }
         let legacy_cyan = palette.accent == Some(0x27a9e1);
+        if legacy_cyan {
+            // Existing installations may have the original Mako cyan theme selected.
+            // Keep the theme selectable, but migrate its old blue launcher surfaces to Fired.
+            look.bg = 0x080707;
+            look.surface = 0x110d0c;
+            look.surface_2 = 0x1b1412;
+            look.surface_3 = 0x261a16;
+            look.surface_hover = 0x38221b;
+            look.surface_hover_2 = 0x2a1915;
+        }
         if let Some(accent) = palette.accent {
             // Existing installs may still have the old built-in Mako cyan saved in their theme.
             let accent = if legacy_cyan { 0xf0442e } else { accent };
@@ -192,9 +202,13 @@ impl Look {
         if let Some(radius) = theme.parts.card.radius {
             look.radius_lg = radius;
         }
-        look.gradient = theme
-            .gradient
-            .map(|gradient| (gradient.from, gradient.to, gradient.angle_deg));
+        look.gradient = if legacy_cyan {
+            None
+        } else {
+            theme
+                .gradient
+                .map(|gradient| (gradient.from, gradient.to, gradient.angle_deg))
+        };
         look
     }
 
