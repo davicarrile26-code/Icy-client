@@ -237,9 +237,12 @@ pub(crate) mod tests {
         let server = MockServer::start(move |request| match request.path.as_str() {
             "/oauth20_connect.srf" => {
                 assert_eq!(request.form("client_id").as_deref(), Some(CLIENT));
-                    device_reply(0)
+                assert_eq!(request.form("scope").as_deref(), Some(SCOPE));
+                assert_eq!(request.form("response_type").as_deref(), Some("device_code"));
+                device_reply(0)
             }
             "/oauth20_token.srf" => {
+                assert_eq!(request.form("client_id").as_deref(), Some(CLIENT));
                 assert_eq!(
                     request.form("grant_type").as_deref(),
                     Some("urn:ietf:params:oauth:grant-type:device_code")
@@ -337,6 +340,7 @@ pub(crate) mod tests {
     fn refresh_rotates_tokens_and_reports_an_expired_grant() {
         let server = MockServer::start(|request| {
             assert_eq!(request.form("grant_type").as_deref(), Some("refresh_token"));
+            assert_eq!(request.form("scope").as_deref(), Some(SCOPE));
             assert_eq!(request.path, "/oauth20_token.srf");
             if request.form("refresh_token").as_deref() == Some("OLD") {
                 json(
