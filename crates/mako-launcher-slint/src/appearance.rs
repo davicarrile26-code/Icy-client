@@ -86,9 +86,9 @@ impl Default for Look {
     fn default() -> Self {
         Self {
             bg: 0x080707,
-            text: 0xf7f1ee,
-            soft: 0xd2c2bc,
-            muted: 0x9a8982,
+            text: 0xff963f,
+            soft: 0xff7a36,
+            muted: 0xe85a2a,
             accent: 0xf0442e,
             accent_hover: 0xff5b2e,
             accent_bright: 0xff963f,
