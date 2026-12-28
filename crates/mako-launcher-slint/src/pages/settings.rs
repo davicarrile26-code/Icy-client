@@ -74,7 +74,7 @@ const SLOT_TEXT: [(&str, &str); 6] = [
     ),
     (
         "Logo",
-        "Replaces the Mako mark in the top bar. PNG, up to 8 MB.",
+        "Replaces the Fired Client mark in the top bar. PNG, up to 8 MB.",
     ),
     ("Top bar picture", ""),
     ("Side menu picture", ""),
