@@ -56,7 +56,7 @@ fn embed_windows_resources(version: &str) -> Result<(), Box<dyn std::error::Erro
         .set("ProductName", "Fired Client")
         .set("CompanyName", "Fired Client")
         .set("LegalCopyright", "Copyright \u{a9} 2026 Fired Client")
-        .set("OriginalFilename", "fired-client.exe")
+        .set("OriginalFilename", "mako-launcher.exe")
         .set("FileVersion", version)
         .set("ProductVersion", version)
         .set_version_info(tauri_winres::VersionInfo::FILEVERSION, packed)
