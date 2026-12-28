@@ -184,7 +184,7 @@ fn earn_text(row: usize, status: &CoinStatus) -> Option<String> {
             let rule = rule("daily")?;
             let (coins, step, max) = (rule.coins?, rule.step?, rule.max?);
             Some(format!(
-                "Open Mako every day: {coins} coins, {step} more for each day in a row, up to {max}."
+                "Open Icy Client every day: {coins} coins, {step} more for each day in a row, up to {max}."
             ))
         }
         1 => {
@@ -272,7 +272,7 @@ fn progress_line(status: Option<&CoinStatus>, wallet: Result<u64, Missing>) -> C
         }
         (None, Err(Missing::Loading)) => Cow::Borrowed("Getting your coins..."),
         (None, Err(Missing::Unreachable)) => Cow::Borrowed(
-            "Cannot get your coins from the Mako server right now. Trying again later.",
+            "Cannot reach the account service for your coins right now. Trying again later.",
         ),
     }
 }
@@ -280,7 +280,7 @@ fn progress_line(status: Option<&CoinStatus>, wallet: Result<u64, Missing>) -> C
 fn strip_line(wallet: Result<u64, Missing>) -> Cow<'static, str> {
     match wallet {
         Err(Missing::SignedOut) => Cow::Borrowed(
-            "Open Mako every day and play to earn them. Sign in with your Minecraft account to start.",
+            "Open Icy Client every day and play to earn them. Sign in with your Minecraft account to start.",
         ),
         _ => progress_line(None, wallet),
     }
@@ -419,7 +419,7 @@ const EARN: [(&str, &str); 5] = [
     ),
     (
         "Events",
-        "Join Mako events for bonus coins and limited capes.",
+        "Join community events for bonus coins and limited capes.",
     ),
 ];
 
@@ -1792,7 +1792,7 @@ impl ModMenu {
         y += 8.0;
 
         let how = match item.offer {
-            Offer::Coins(_) if !owned => "With Mako Coins, right here",
+            Offer::Coins(_) if !owned => "With coins, right here",
             _ => &item.how,
         };
         let how = fit(ui, how, 4.8, Weight::SemiBold, (w - 46.0).max(20.0));
@@ -1939,7 +1939,7 @@ impl ModMenu {
         let x = view.x + 1.0;
         let mut y = view.y + ui.line_height(5.4) + 8.0;
         coin(ui, (x + 6.0, y + 7.0), 12.0);
-        ui.text(x + 18.0, y, "Mako Coins", 12.0, Weight::SemiBold, rgb(TEXT));
+        ui.text(x + 18.0, y, "Coins", 12.0, Weight::SemiBold, rgb(TEXT));
         y += ui.line_height(12.0) + 1.0;
         ui.text(
             x + 18.0,
@@ -2052,7 +2052,7 @@ mod tests {
         ];
         assert_eq!(
             earn_text(0, &status).as_deref(),
-            Some("Open Mako every day: 25 coins, 5 more for each day in a row, up to 50.")
+            Some("Open Icy Client every day: 25 coins, 5 more for each day in a row, up to 50.")
         );
         assert_eq!(
             earn_text(1, &status).as_deref(),
