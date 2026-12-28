@@ -465,10 +465,6 @@ export component SignInDialog inherits Rectangle {
                         enabled: !AccountState.busy && !AccountState.browser;
                         clicked => { AccountState.sign-in(); }
                     }
-                    if !AccountState.waiting && !AccountState.busy && !AccountState.browser: TextAction {
-                        label: "Use a code instead";
-                        clicked => { AccountState.sign-in-link(); }
-                    }
                     if AccountState.waiting || AccountState.browser: TextAction {
                         label: AccountState.canceling ? "Canceling…" : "Cancel";
                         enabled: !AccountState.canceling;
