@@ -6,36 +6,36 @@ export global Theme {
     // The palette. Rust sets these from the active `.makotheme` (`src/appearance.rs`); the values here are the
     // default look and must equal `Look::default()` there (a test checks it).
     in-out property <color> bg: #07090d;
-    in-out property <color> text: #e6f4ff;
-    in-out property <color> soft: #b8d2e1;
-    in-out property <color> muted: #8fb2c6;
-    in-out property <color> accent: #27a9e1;
-    in-out property <color> accent-hover: #2594ff;
-    in-out property <color> accent-bright: #6bc8f2;
+    in-out property <color> text: #eef4fa;
+    in-out property <color> soft: #b8c4d6;
+    in-out property <color> muted: #7b889c;
+    in-out property <color> accent: #0772fe;
+    in-out property <color> accent-hover: #1f84ff;
+    in-out property <color> accent-bright: #5aa2ff;
     /// The Play button and its states: a deeper accent, its disabled, pressed and starting tones.
-    in-out property <color> accent-deep: #1688ff;
-    in-out property <color> accent-muted: #14384c;
-    in-out property <color> accent-low: #102b3a;
-    in-out property <color> accent-shade: #061018;
-    in-out property <color> run-top: #0c3650;
-    in-out property <color> run-bottom: #081f30;
-    in-out property <color> start-top: #2594ff;
-    in-out property <color> start-bottom: #126fc2;
+    in-out property <color> accent-deep: #0663de;
+    in-out property <color> accent-muted: #173c69;
+    in-out property <color> accent-low: #0b4796;
+    in-out property <color> accent-shade: #011e54;
+    in-out property <color> run-top: #17406b;
+    in-out property <color> run-bottom: #11314f;
+    in-out property <color> start-top: #1478e0;
+    in-out property <color> start-bottom: #0f5fbd;
     /// The warm dark banner of the Servers page.
-    in-out property <color> banner-top: #061018;
-    in-out property <color> banner-mid: #0a1822;
-    out property <color> idle-dot: #1e6688;
+    in-out property <color> banner-top: #0a2c5a;
+    in-out property <color> banner-mid: #0b1d3a;
+    out property <color> idle-dot: #3b6688;
     in-out property <color> good: #45d483;
     in-out property <color> bad: #e74c5c;
     in-out property <color> bad-soft: #ffb3bc;
-    in-out property <color> surface: #0a1822;
-    in-out property <color> surface-2: #173447;
-    in-out property <color> surface-3: #244b61;
-    in-out property <color> surface-hover: #2d6079;
-    in-out property <color> surface-hover-2: #1c3e52;
+    in-out property <color> surface: #0e1116;
+    in-out property <color> surface-2: #151a21;
+    in-out property <color> surface-3: #1c232c;
+    in-out property <color> surface-hover: #26303c;
+    in-out property <color> surface-hover-2: #1a2029;
     /// Card borders. Rust sets it (`src/theme_parts.rs`): the theme's card border, else the text colour at 7 %.
-    in-out property <color> edge: #e6f4ff18;
-    out property <color> white: #e6f4ff;
+    out property <color> edge: a(text, 18);
+    out property <color> white: #ffffff;
     out property <color> frame-edge: a(text, 15);
     out property <color> window-hover: a(text, 20);
     out property <color> close-hover: #e81123;
