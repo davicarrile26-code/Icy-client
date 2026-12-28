@@ -1125,17 +1125,10 @@ fn main() -> Result<()> {
                 let _ = update_events.emit("update-status", view);
             }));
             let updates_enabled = updates.enabled();
-            // Prefer Fired Client's own Microsoft app registration. Keep the old
-            // variable as a migration fallback for existing developer environments.
-            let runtime_msa_client_id = std::env::var("FIRED_MSA_CLIENT_ID")
-                .ok()
-                .or_else(|| std::env::var("MAKO_MSA_CLIENT_ID").ok());
+            // Match the original Fired launcher: use the vanilla Minecraft
+            // Launcher public OAuth application used by MSMC 5.0.5.
             let accounts = Arc::new(Accounts::new(
-                account::client_id(
-                    option_env!("FIRED_MSA_CLIENT_ID")
-                        .or(option_env!("MAKO_MSA_CLIENT_ID")),
-                    runtime_msa_client_id.as_deref(),
-                ),
+                account::client_id(None, None),
                 account::DEV_BUILD,
                 mako_auth::Endpoints::default(),
                 keychain::TokenStore::new(Box::new(keychain::SystemKeychain)),
