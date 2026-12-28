@@ -298,8 +298,8 @@ impl Controller {
         });
     }
 
-    /// "Add account": starts a browser sign-in and shows the dialog, which keeps the account that is active
-    /// until the new one is signed in.
+    /// "Add account": starts Microsoft's device-code sign-in and shows the dialog, which keeps the
+    /// account that is active until the new one is signed in.
     pub(super) fn add_account(self: &Arc<Self>) {
         self.in_window(|app| app.global::<AccountState>().set_menu_open(false));
         self.sign_in();
