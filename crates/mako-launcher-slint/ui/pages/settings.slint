@@ -1328,7 +1328,7 @@ export component SettingsPage inherits Rectangle {
                         }
                         Row {
                             name: "Graphics API";
-                            tip: "Choose the graphics API used by the game. Automatic lets Fired select a compatible option; changing this takes effect the next time you start Minecraft.";
+                            tip: "Choose the graphics API used by the game. Automatic lets Icy select a compatible option; changing this takes effect the next time you start Minecraft.";
 
                             Choice {
                                 options: SettingsState.api-labels;
@@ -1511,23 +1511,23 @@ export component SettingsPage inherits Rectangle {
                                 }
                                 DataItem {
                                     term: "Update check";
-                                    detail: "Your update channel, OS, CPU type and launcher version, to the Fired Client update service, and a download of the changed files. Only with Automatic updates on, or when you press Check for updates.";
+                                    detail: "Your update channel, OS, CPU type and launcher version, to the Icy Client update service, and a download of the changed files. Only with Automatic updates on, or when you press Check for updates.";
                                 }
                                 DataItem {
                                     term: "Crash reports";
-                                    detail: "Version, OS, graphics card, error text and backtrace, to Fired Client diagnostics. On by default. No name, account or install ID. You can turn them off above.";
+                                    detail: "Version, OS, graphics card, error text and backtrace, to Icy Client diagnostics. On by default. No name, account or install ID. You can turn them off above.";
                                 }
                                 DataItem {
                                     term: "Usage statistics, benchmark results and Quick setup results";
-                                    detail: "Game version, exact OS version, CPU, graphics card, speed settings, FPS, slow frame counts and play time, to Fired Client diagnostics and performance services. A random install ID goes with usage statistics only. Only if you allow it above.";
+                                    detail: "Game version, exact OS version, CPU, graphics card, speed settings, FPS, slow frame counts and play time, to Icy Client diagnostics and performance services. A random install ID goes with usage statistics only. Only if you allow it above.";
                                 }
                                 DataItem {
                                     term: "Beta access check";
-                                    detail: "Your Minecraft name, to Fired Client account services, each time you sign in. Your Microsoft and Minecraft tokens never come to us.";
+                                    detail: "Your Minecraft name, to Icy Client account services, each time you sign in. Your Microsoft and Minecraft tokens never come to us.";
                                 }
                                 DataItem {
                                     term: "Cosméticos";
-                                    detail: "While you play signed in: the cape you wear and the UUIDs of players you see, without names, to Fired Client account services, to show cosmetic capes. Servers can turn this off.";
+                                    detail: "While you play signed in: the cape you wear and the UUIDs of players you see, without names, to Icy Client account services, to show cosmetic capes. Servers can turn this off.";
                                 }
                                 DataItem {
                                     term: "Microsoft, Xbox and Mojang";
@@ -1562,7 +1562,7 @@ export component SettingsPage inherits Rectangle {
                             }
                         }
                         Row {
-                            name: "Fired Client " + SettingsState.launcher-version;
+                            name: "Icy Client " + SettingsState.launcher-version;
 
                             HorizontalLayout {
                                 spacing: 0.75 * Theme.rem;
