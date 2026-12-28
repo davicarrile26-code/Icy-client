@@ -159,8 +159,11 @@ impl Look {
         let legacy_cyan = palette.accent == Some(0x27a9e1);
         if legacy_cyan {
             // Existing installations may have the original Mako cyan theme selected.
-            // Keep the theme selectable, but migrate its old blue launcher surfaces to Fired.
+            // Keep the theme selectable, but migrate its old blue/white launcher palette to Fired.
             look.bg = 0x080707;
+            look.text = 0xff963f;
+            look.soft = 0xff7a36;
+            look.muted = 0xe85a2a;
             look.surface = 0x110d0c;
             look.surface_2 = 0x1b1412;
             look.surface_3 = 0x261a16;
