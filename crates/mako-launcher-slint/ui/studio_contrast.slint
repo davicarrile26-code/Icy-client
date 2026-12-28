@@ -23,7 +23,7 @@ export component ContrastChip inherits Rectangle {
         x: 0.875 * Theme.rem;
         height: parent.height;
         text: "⚠ " + StudioIssues.count + " hard to read";
-        color: #ffe1de;
+        color: #ff963f;
         font-size: 0.8125 * Theme.rem;
         font-weight: Theme.semibold;
         vertical-alignment: center;
@@ -45,7 +45,7 @@ export component ContrastList inherits Rectangle {
     width: 22 * Theme.rem;
     height: list.preferred-height;
     border-radius: Theme.radius-lg;
-    background: #171a21;
+    background: #17100e;
     border-width: 1px;
     border-color: #ff5a4f;
     drop-shadow-color: #00000080;
@@ -62,7 +62,7 @@ export component ContrastList inherits Rectangle {
             spacing: 0.375 * Theme.rem;
             Text {
                 text: "Hard to read";
-                color: #f3f6fb;
+                color: #ff963f;
                 font-size: 0.9375 * Theme.rem;
                 font-weight: Theme.semibold;
                 vertical-alignment: center;
@@ -92,7 +92,7 @@ export component ContrastList inherits Rectangle {
                 }
                 Text {
                     text: row.detail;
-                    color: #aab4c3;
+                    color: #e85a2a;
                     font-size: 0.75 * Theme.rem;
                     overflow: elide;
                 }
@@ -103,7 +103,7 @@ export component ContrastList inherits Rectangle {
                     width: fix-label.preferred-width + 1.25 * Theme.rem;
                     height: 1.75 * Theme.rem;
                     border-radius: Theme.radius;
-                    background: fix-touch.has-hover ? #3d8bf0 : #2f7de1;
+                    background: fix-touch.has-hover ? #ff7a36 : #f0442e;
                     accessible-role: button;
                     accessible-label: "Fix " + row.what;
                     accessible-action-default => { StudioIssues.fix(row.target, row.rgb); }
@@ -111,7 +111,7 @@ export component ContrastList inherits Rectangle {
 
                     fix-label := Text {
                         text: row.rgb < 0 ? "Auto" : "Fix";
-                        color: #ffffff;
+                        color: #ff963f;
                         font-size: 0.8125 * Theme.rem;
                         font-weight: Theme.semibold;
                         horizontal-alignment: center;
