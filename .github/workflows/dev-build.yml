@@ -65,20 +65,20 @@ jobs:
         run: |
           bash tools/fetch-minecraft-files.sh "$RUNNER_TEMP/minecraft"
           echo "MAKO_MINECRAFT_DIR=$RUNNER_TEMP/minecraft" >> "$GITHUB_ENV"
-      - name: Build the Dev installer
+      - name: Build the Windows installer
         shell: pwsh
         run: |
           # Splat a hashtable: splatting an array of '-V3' strings passes them as positional values.
           $flags = @{}
           if ('${{ inputs.v3 }}' -eq 'true') { $flags.V3 = $true }
           if ('${{ inputs.pgo }}' -eq 'true') { $flags.Pgo = $true }
-          ./tools/package-launcher-windows.ps1 -Installer -Dev @flags
+          ./tools/package-launcher-windows.ps1 -Installer @flags
       - uses: actions/upload-artifact@v7
         with:
-          name: dev-windows-x64
+          name: windows-x64-installer
           path: |
-            .local/launcher-windows/MakoClient-Dev-*-setup.exe
-            .local/launcher-windows/MakoClient-Dev-*.zip
+            .local/launcher-windows/MakoClient-*-setup.exe
+            .local/launcher-windows/MakoClient-*.zip
           retention-days: 14
 
   linux:
