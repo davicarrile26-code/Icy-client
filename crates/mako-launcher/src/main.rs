@@ -1125,10 +1125,16 @@ fn main() -> Result<()> {
                 let _ = update_events.emit("update-status", view);
             }));
             let updates_enabled = updates.enabled();
+            // Prefer Fired Client's own Microsoft app registration. Keep the old
+            // variable as a migration fallback for existing developer environments.
+            let runtime_msa_client_id = std::env::var("FIRED_MSA_CLIENT_ID")
+                .ok()
+                .or_else(|| std::env::var("MAKO_MSA_CLIENT_ID").ok());
             let accounts = Arc::new(Accounts::new(
                 account::client_id(
-                    option_env!("MAKO_MSA_CLIENT_ID"),
-                    std::env::var("MAKO_MSA_CLIENT_ID").ok().as_deref(),
+                    option_env!("FIRED_MSA_CLIENT_ID")
+                        .or(option_env!("MAKO_MSA_CLIENT_ID")),
+                    runtime_msa_client_id.as_deref(),
                 ),
                 account::DEV_BUILD,
                 mako_auth::Endpoints::default(),
