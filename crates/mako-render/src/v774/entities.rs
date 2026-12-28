@@ -754,7 +754,11 @@ impl EntitiesV774 {
             let device = device.clone();
             Deferred::after_first_frame(move || {
                 let shader = device.create_shader_module(wgpu::include_wgsl!("entities.wgsl"));
-                let pipeline = |cull_mode: Option<wgpu::Face>,
+                // Keep glint sampling in its own module: Naga's GL backend can merge
+                // sampling from multiple fragment entry points into conflicting samplers.
+                let glint_shader = device.create_shader_module(wgpu::include_wgsl!("entities_glint.wgsl"));
+                let pipeline = |module: &wgpu::ShaderModule,
+                                cull_mode: Option<wgpu::Face>,
                                 depth_write: bool,
                                 fragment: &'static str,
                                 blend: wgpu::BlendState,
@@ -763,7 +767,7 @@ impl EntitiesV774 {
                         label: Some("v774 entities"),
                         layout: Some(&pipeline_layout),
                         vertex: wgpu::VertexState {
-                            module: &shader,
+                            module,
                             entry_point: Some("vs_main"),
                             compilation_options: Default::default(),
                             buffers: &[Some(wgpu::VertexBufferLayout {
@@ -792,7 +796,7 @@ impl EntitiesV774 {
                         }),
                         multisample: Default::default(),
                         fragment: Some(wgpu::FragmentState {
-                            module: &shader,
+                            module,
                             entry_point: Some(fragment),
                             compilation_options: Default::default(),
                             targets: &[Some(wgpu::ColorTargetState {
@@ -813,10 +817,11 @@ impl EntitiesV774 {
                     operation: wgpu::BlendOperation::Add,
                 };
                 Pipelines {
-                    opaque: pipeline(None, true, "fs_main", alpha, all),
-                    translucent: pipeline(Some(wgpu::Face::Back), false, "fs_main", alpha, all),
-                    hand: pipeline(None, true, "fs_main", alpha, all),
+                    opaque: pipeline(&shader, None, true, "fs_main", alpha, all),
+                    translucent: pipeline(&shader, Some(wgpu::Face::Back), false, "fs_main", alpha, all),
+                    hand: pipeline(&shader, None, true, "fs_main", alpha, all),
                     glint: pipeline(
+                        &glint_shader,
                         None,
                         false,
                         "fs_glint",
@@ -826,7 +831,7 @@ impl EntitiesV774 {
                         },
                         all,
                     ),
-                    mask: pipeline(None, true, "fs_mask", alpha, wgpu::ColorWrites::empty()),
+                    mask: pipeline(&shader, None, true, "fs_mask", alpha, wgpu::ColorWrites::empty()),
                 }
             })
         };
