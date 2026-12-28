@@ -1055,14 +1055,14 @@ mod tests {
                 }
                 let mut body = vec![0; length];
                 reader.read_exact(&mut body).unwrap();
-                if path == "/oauth20/token.srf" {
+                if path == "/oauth20_token.srf" {
                     refreshed.fetch_add(1, Ordering::SeqCst);
                 }
                 let reply = match path.as_str() {
                     "/oauth2/v2.0/devicecode" => {
                         json!({"device_code": "D", "user_code": "ABCD", "verification_uri": "https://www.microsoft.com/link", "expires_in": 60, "interval": 0})
                     }
-                    "/oauth2/v2.0/token" | "/oauth20/token.srf" => {
+                    "/oauth2/v2.0/token" | "/oauth20_token.srf" => {
                         json!({"access_token": "MS", "refresh_token": format!("R{}", body.len())})
                     }
                     "/user/authenticate" | "/xsts/authorize" => {
@@ -1668,7 +1668,7 @@ mod tests {
                 jeb |= String::from_utf8_lossy(&body).contains("JEB");
                 let tag = if jeb { "JEB" } else { "NOTCH" };
                 let reply = match path.as_str() {
-                    "/oauth2/v2.0/token" | "/oauth20/token.srf" => {
+                    "/oauth2/v2.0/token" | "/oauth20_token.srf" => {
                         json!({"access_token": format!("MS{tag}"), "refresh_token": format!("R{tag}")})
                     }
                     "/user/authenticate" | "/xsts/authorize" => {
