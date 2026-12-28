@@ -32,6 +32,9 @@ const SIGN_IN_TO_PLAY: &str =
     "Sign in with a Microsoft account that owns Minecraft: Java Edition to play.";
 
 fn valid_client_id(id: &str) -> bool {
+    if id.eq_ignore_ascii_case(DEFAULT_CLIENT_ID) {
+        return true;
+    }
     let groups: Vec<&str> = id.split('-').collect();
     groups.len() == 5
         && groups
