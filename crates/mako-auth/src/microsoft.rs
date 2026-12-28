@@ -1,5 +1,6 @@
 use std::time::{Duration, Instant};
 
+use reqwest::Url;
 use serde::Deserialize;
 
 use crate::{Auth, AuthError, BrowserSignIn, Secret, valid_token};
@@ -102,9 +103,18 @@ impl Auth {
         {
             return Err(AuthError::Unexpected(SERVICE));
         }
-        // Use the verification URI returned by Microsoft. Do not synthesize a legacy
-        // remote-connect URL: Microsoft can change the supported verification page.
-        let verification_uri = code.verification_uri;
+        // Microsoft returns https://www.microsoft.com/link. Add the one-time code
+        // using the documented OTC query parameter so the browser opens the right
+        // verification page with the code prefilled.
+        let mut verification_url =
+            Url::parse(&code.verification_uri).map_err(|_| AuthError::Unexpected(SERVICE))?;
+        if verification_url.scheme() != "https"
+            || !matches!(verification_url.host_str(), Some("microsoft.com" | "www.microsoft.com"))
+        {
+            return Err(AuthError::Unexpected(SERVICE));
+        }
+        verification_url.query_pairs_mut().append_pair("otc", &code.user_code);
+        let verification_uri = verification_url.to_string();
         Ok(DeviceCode {
             user_code: code.user_code,
             verification_uri,
@@ -268,7 +278,7 @@ pub(crate) mod tests {
         assert_eq!(code.user_code, "ABCD-1234");
         assert_eq!(
             code.verification_uri,
-            "https://www.microsoft.com/link"
+            "https://www.microsoft.com/link?otc=ABCD-1234"
         );
         assert!(!format!("{code:?}").contains("DEVICE-CODE"));
         let tokens = auth.wait_for_device_code(CLIENT, &code, &|| false).unwrap();
