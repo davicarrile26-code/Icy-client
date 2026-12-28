@@ -68,7 +68,7 @@ impl Auth {
         if cancelled() {
             return Err(AuthError::Cancelled);
         }
-        let url = format!("{}/token.srf", self.endpoints().microsoft_legacy);
+        let url = format!("{}/oauth20_token.srf", self.endpoints().microsoft_legacy);
         let reply = self.send(self.http().post(url).form(&[
             ("grant_type", "authorization_code"),
             ("client_id", client_id),
@@ -335,7 +335,7 @@ pub(crate) mod tests {
     fn refresh_rotates_tokens_and_reports_an_expired_grant() {
         let server = MockServer::start(|request| {
             assert_eq!(request.form("grant_type").as_deref(), Some("refresh_token"));
-            assert_eq!(request.path, "/oauth20/token.srf");
+            assert_eq!(request.path, "/oauth20_token.srf");
             if request.form("refresh_token").as_deref() == Some("OLD") {
                 json(
                     200,
