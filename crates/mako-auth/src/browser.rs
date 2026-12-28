@@ -39,7 +39,7 @@ impl Auth {
         let redirect = Url::parse(&format!("http://localhost:{port}"))
             .map_err(|_| AuthError::BrowserUnavailable)?;
         let state = random_secret()?;
-        let mut authorization = Url::parse(&format!("{}/authorize.srf", self.endpoints().microsoft_legacy))
+        let mut authorization = Url::parse(&format!("{}/oauth20_authorize.srf", self.endpoints().microsoft_legacy))
             .map_err(|_| AuthError::BrowserUnavailable)?;
         authorization.query_pairs_mut().extend_pairs([
             ("client_id", client_id),
@@ -153,13 +153,13 @@ macro_rules! return_page {
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
             $refresh,
             "<title>", $title, " · Fired Client</title><style>",
-            "html,body{margin:0;height:100%;background:#02060f;color:#eef4fa;",
+            "html,body{margin:0;height:100%;background:#080707;color:#fff1e9;",
             "font:400 16px/1.6 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}",
             "main{min-height:100%;display:flex;flex-direction:column;align-items:center;",
             "justify-content:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center}",
             "h1{margin:8px 0 0;font-size:26px;font-weight:600}",
-            "p{margin:0;color:#9fb7d6}",
-            "a{color:#5aa2ff}",
+            "p{margin:0;color:#d2c2bc}",
+            "a{color:#ff963f}",
             "</style></head><body><main>",
             "<h1>", $title, "</h1>",
             $("<p>", $line, "</p>",)+
