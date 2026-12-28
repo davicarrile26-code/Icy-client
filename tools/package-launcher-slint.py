@@ -15,7 +15,7 @@ and TAURI_SIGNING_PRIVATE_KEY_PASSWORD. Nothing here reads or stores key materia
 --dev builds the Dev launcher: cargo features mako-client/dev and mako-launcher-slint/dev (offline play, 1.21.11,
 updater off) under the product name "Fired Client Dev" and the identifier eu.makomc.launcher.dev, with its own install
 folder, shortcuts and uninstall entry, so it installs next to the normal app and never touches it. Files are named
-MakoClient-Dev-<version>-... A Dev build is never published, so --dev with --release is an error.
+FiredClient-Dev-<version>-... A Dev build is never published, so --dev with --release is an error.
 """
 import argparse
 import hashlib
@@ -159,9 +159,9 @@ def package_prefix(args):
 
 def dev_desktop_entry(source, destination):
     text = source.read_text(encoding='utf-8')
-    if 'Name=Mako Launcher\n' not in text:
+    if 'Name=Fired Client\n' not in text:
         raise SystemExit(f'{source} has no Name=Fired Client line.')
-    destination.write_text(text.replace('Name=Mako Launcher\n', f'Name={DEV_PRODUCT}\n', 1), encoding='utf-8')
+    destination.write_text(text.replace('Name=Fired Client\n', f'Name={DEV_PRODUCT}\n', 1), encoding='utf-8')
     destination.chmod(0o644)
 
 
