@@ -403,7 +403,7 @@ const SOON: [(&str, usize); 5] = [
 const EARN: [(&str, &str); 5] = [
     (
         "Daily reward",
-        "Open Mako every day. Your streak grows, and so does the reward.",
+        "Open Icy Client every day. Your streak grows, and so does the reward.",
     ),
     (
         "Playing time",
