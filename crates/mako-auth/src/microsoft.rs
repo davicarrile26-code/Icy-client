@@ -209,7 +209,7 @@ pub(crate) mod tests {
     use crate::Endpoints;
     use crate::mock::{MockServer, json};
 
-    pub const CLIENT: &str = "da60a994-91b6-429f-b875-ae0dbd7a5baa";
+    pub const CLIENT: &str = "00000000402b5328";
 
     pub fn auth(server: &MockServer) -> Auth {
         Auth::new(Endpoints::local(&server.base)).unwrap()
