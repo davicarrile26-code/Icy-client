@@ -36,7 +36,7 @@ impl Auth {
             .local_addr()
             .map_err(|_| AuthError::BrowserUnavailable)?
             .port();
-        let redirect = Url::parse(&format!("http://localhost:{port}"))
+        let redirect = Url::parse(&format!("http://127.0.0.1:{port}"))
             .map_err(|_| AuthError::BrowserUnavailable)?;
         let state = random_secret()?;
         let mut authorization = Url::parse(&format!("{}/oauth20_authorize.srf", self.endpoints().microsoft_legacy))
