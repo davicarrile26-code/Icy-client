@@ -19,7 +19,7 @@ switch ($env:PROCESSOR_ARCHITECTURE) {
   "AMD64" { $winFileArch = "windows-x64"; $winPlatform = "windows-x86_64" }
   default { throw "Unsupported Windows architecture: $($env:PROCESSOR_ARCHITECTURE)" }
 }
-$name = "MakoClient-$version-$winFileArch"
+$name = "FiredClient-$version-$winFileArch"
 $keyDir = Join-Path $env:USERPROFILE ".mako"
 $buildArgs = @("build", "--release", "-p", "mako-client", "-p", "mako-launcher")
 $devConfig = $null
