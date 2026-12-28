@@ -227,7 +227,7 @@ mod tests {
     #[test]
     fn browser_flow_rejects_wrong_state_and_exchanges_the_legacy_oauth_code() {
         let server = MockServer::start(|request| {
-            assert_eq!(request.path, "/oauth20/token.srf");
+            assert_eq!(request.path, "/oauth20_token.srf");
             assert_eq!(
                 request.form("grant_type").as_deref(),
                 Some("authorization_code")
