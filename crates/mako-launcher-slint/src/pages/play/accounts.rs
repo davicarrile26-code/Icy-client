@@ -182,11 +182,11 @@ pub fn attach(controller: &Arc<Controller>, app: &AppWindow) {
     });
     state.on_sign_in({
         let controller = controller.clone();
-        move || controller.sign_in(true)
+        move || controller.sign_in()
     });
     state.on_sign_in_link({
         let controller = controller.clone();
-        move || controller.sign_in(true)
+        move || controller.sign_in()
     });
     state.on_cancel_sign_in({
         let controller = controller.clone();
@@ -253,13 +253,13 @@ impl Controller {
         self.in_window(|app| app.global::<AccountState>().set_dialog_open(false));
     }
 
-    pub(super) fn sign_in(self: &Arc<Self>, via_link: bool) {
+    pub(super) fn sign_in(self: &Arc<Self>) {
         let window = Arc::new(Window(self.window.clone()));
         self.work(Pending::SignIn, move |handle| {
             let accounts = crate::launcher::lock(handle)?.accounts_for_change()?;
             // The window comes back to the front when the browser returns, as `bring_to_front` does in Tauri.
             accounts
-                .sign_in(via_link, move || window.show())
+                .sign_in(move || window.show())
                 .map_err(anyhow::Error::msg)?;
             Ok(None)
         });
@@ -302,7 +302,7 @@ impl Controller {
     /// until the new one is signed in.
     pub(super) fn add_account(self: &Arc<Self>) {
         self.in_window(|app| app.global::<AccountState>().set_menu_open(false));
-        self.sign_in(true);
+        self.sign_in();
         self.open_dialog();
     }
 
@@ -357,7 +357,7 @@ impl Controller {
             )
         });
         if idle {
-            self.sign_in(true);
+            self.sign_in();
         }
     }
 }
