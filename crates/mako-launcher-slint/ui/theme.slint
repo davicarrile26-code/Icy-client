@@ -21,10 +21,10 @@ export global Theme {
     in-out property <color> run-bottom: #32130f;
     in-out property <color> start-top: #f04a2d;
     in-out property <color> start-bottom: #b92b1b;
-    /// The deep blue banner of the Servers page.
+    /// The warm dark banner of the Servers page.
     in-out property <color> banner-top: #4b1b13;
     in-out property <color> banner-mid: #24100d;
-    out property <color> idle-dot: #3a4350;
+    out property <color> idle-dot: #6b3425;
     in-out property <color> good: #45d483;
     in-out property <color> bad: #ff6b78;
     in-out property <color> bad-soft: #ffc4ca;
@@ -171,12 +171,12 @@ export global ThemeArt {
 
     out property <Ink> normal-ink: { text: Theme.text, soft: Theme.soft, muted: Theme.muted };
     // `muted` of both must match `LIGHT_MUTED` and `DARK_MUTED` in `src/contrast.rs`.
-    out property <Ink> light-ink: { text: #f5f8fc, soft: #dfe5ee, muted: #c4cedb };
+    out property <Ink> light-ink: { text: #fff1e6, soft: #e8cfc0, muted: #c5a99b };
     out property <Ink> dark-ink: { text: #0b0f14, soft: #1c2430, muted: #343e4d };
     /// The theme sets its own colour for text over the picture (`palette.picture_text`); the `*-dark` flags
     /// then only pick the scrim colour.
     in property <bool> custom-text;
-    in property <color> custom-colour: #ffffff;
+    in property <color> custom-colour: #fff1e6;
     out property <Ink> custom-ink: { text: custom-colour, soft: custom-colour, muted: custom-colour.with-alpha(0.85) };
     /// Over a picture the top bar is dark glass with light text (`contrast::BAR_GLASS`).
     out property <float> bar-glass: 0.4;
@@ -263,7 +263,7 @@ export struct Drift {
 /// (`src/theme_particles.rs`); `ui/particles.slint` moves them from one clock.
 export global ThemeParticles {
     in property <ParticleShape> shape: ParticleShape.none;
-    in property <color> color: #ffffff;
+    in property <color> color: #fff1e6;
     in property <float> speed: 1;
     in property <[Drift]> drifts;
 }
