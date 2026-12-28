@@ -723,6 +723,7 @@ async fn find_gpu(
             power_preference: wgpu::PowerPreference::HighPerformance,
             compatible_surface: surface,
             force_fallback_adapter: false,
+            apply_limit_buckets: false,
         })
         .await?;
     let adapter_time = begun.elapsed();
