@@ -34,7 +34,7 @@ export global Theme {
     in-out property <color> surface-hover: #26303c;
     in-out property <color> surface-hover-2: #1a2029;
     /// Card borders. Rust sets it (`src/theme_parts.rs`): the theme's card border, else the text colour at 7 %.
-    out property <color> edge: a(text, 18);
+    in-out property <color> edge: a(text, 18);
     out property <color> white: #ffffff;
     out property <color> frame-edge: a(text, 15);
     out property <color> window-hover: a(text, 20);
