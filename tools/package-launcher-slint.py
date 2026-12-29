@@ -159,9 +159,9 @@ def package_prefix(args):
 
 def dev_desktop_entry(source, destination):
     text = source.read_text(encoding='utf-8')
-    if 'Name=Fired Client\n' not in text:
-        raise SystemExit(f'{source} has no Name=Fired Client line.')
-    destination.write_text(text.replace('Name=Fired Client\n', f'Name={DEV_PRODUCT}\n', 1), encoding='utf-8')
+    if 'Name=Icy Client\n' not in text:
+        raise SystemExit(f'{source} has no Name=Icy Client line.')
+    destination.write_text(text.replace('Name=Icy Client\n', f'Name={DEV_PRODUCT}\n', 1), encoding='utf-8')
     destination.chmod(0o644)
 
 
