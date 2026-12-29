@@ -138,7 +138,7 @@ pub fn mark(ui: &mut Ui, (x, y): (f32, f32), height: f32, colors: Colors) -> f32
             center.1 + direction.1 * branch_start,
         );
         for side in [-1.0_f32, 1.0] {
-            let branch = angle + PI + side * branch_angle;
+            let branch = angle + side * branch_angle;
             let tip = (
                 center.0 + branch_end * branch.cos(),
                 center.1 + branch_end * branch.sin(),
