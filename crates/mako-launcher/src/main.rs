@@ -669,13 +669,13 @@ fn cancel_download(state: State<'_, Mutex<Launcher>>) -> CommandResult {
 fn sign_in(
     app: tauri::AppHandle,
     state: State<'_, Mutex<Launcher>>,
-    via_link: Option<bool>,
+    _via_link: Option<bool>,
 ) -> CommandResult {
     with_launcher(state, |launcher| {
         account_change_allowed(launcher)?;
         launcher
             .accounts
-            .sign_in(via_link.unwrap_or(false), move || bring_to_front(&app))
+            .sign_in(move || bring_to_front(&app))
             .map_err(anyhow::Error::msg)?;
         launcher.snapshot()
     })
