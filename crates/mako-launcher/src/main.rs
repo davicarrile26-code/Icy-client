@@ -669,8 +669,9 @@ fn cancel_download(state: State<'_, Mutex<Launcher>>) -> CommandResult {
 fn sign_in(
     app: tauri::AppHandle,
     state: State<'_, Mutex<Launcher>>,
-    _via_link: Option<bool>,
+    via_link: Option<bool>,
 ) -> CommandResult {
+    let _ = via_link;
     with_launcher(state, |launcher| {
         account_change_allowed(launcher)?;
         launcher
