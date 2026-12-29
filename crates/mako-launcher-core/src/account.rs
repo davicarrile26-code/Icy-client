@@ -848,8 +848,8 @@ impl crate::link::Provider for Arc<Accounts> {
         self.session_for_game(uuid)
     }
 
-    fn add_account(&self, code: bool) -> Result<(), String> {
-        self.sign_in(code, || {})
+    fn add_account(&self, _code: bool) -> Result<(), String> {
+        self.sign_in(|| {})
     }
 
     fn add_progress(&self) -> Result<AddProgress, String> {
