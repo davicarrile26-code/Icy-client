@@ -524,7 +524,7 @@ mod tests {
     #[test]
     fn a_crash_in_safe_mode_moves_to_the_other_graphics_api_which_stays() {
         let offered = GraphicsApi::offered();
-        let [first, second, third] = offered else {
+        let [_, second, third] = offered else {
             // Windows offers DirectX 12, Vulkan and OpenGL; other platforms offer Vulkan and OpenGL.
             let [first, second] = offered else {
                 panic!("at least two graphics APIs are offered")
