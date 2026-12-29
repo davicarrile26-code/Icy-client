@@ -3275,7 +3275,7 @@ mod tests {
     #[test]
     fn a_saved_backend_is_tried_first_and_the_defaults_stay_as_fallback() {
         use wgpu::Backends;
-        let windows = || preferred_backends(None, true);
+        let windows = || preferred_backends(None, true, false);
         assert_eq!(
             with_preferred(Backends::VULKAN, windows()),
             [Backends::VULKAN, Backends::GL, Backends::DX12]
@@ -3285,7 +3285,7 @@ mod tests {
             [Backends::DX12, Backends::GL, Backends::VULKAN]
         );
         assert_eq!(
-            with_preferred(Backends::GL, preferred_backends(None, false)),
+            with_preferred(Backends::GL, preferred_backends(None, false, false)),
             [Backends::GL, Backends::all()]
         );
     }
