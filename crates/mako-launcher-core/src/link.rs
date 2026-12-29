@@ -163,6 +163,7 @@ mod tests {
                     name: "jeb_".into(),
                     uuid: JEB.into(),
                     access_token: Secret::new(TOKEN.into()),
+                    offline: false,
                 })
             } else {
                 Err("That account is not in the list.".into())
