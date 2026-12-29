@@ -526,7 +526,9 @@ mod tests {
         let offered = GraphicsApi::offered();
         let [first, second, third] = offered else {
             // Windows offers DirectX 12, Vulkan and OpenGL; other platforms offer Vulkan and OpenGL.
-            let [first, second] = offered else { panic!("at least two graphics APIs are offered") };
+            let [first, second] = offered else {
+                panic!("at least two graphics APIs are offered")
+            };
             let mut preferences = Preferences::default();
             preferences.record_session(true);
             preferences.record_session(true);

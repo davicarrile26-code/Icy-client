@@ -1091,10 +1091,7 @@ mod tests {
 
     #[test]
     fn wallpapers_follow_the_theme_and_map_to_indices() {
-        assert_eq!(
-            Wallpaper::Theme.picture(MenuTheme::Default),
-            Some("ender")
-        );
+        assert_eq!(Wallpaper::Theme.picture(MenuTheme::Default), Some("ender"));
         assert_eq!(Wallpaper::Theme.picture(MenuTheme::Sakura), Some("sakura"));
         assert_eq!(Wallpaper::Theme.picture(MenuTheme::Autumn), Some("autumn"));
         assert_eq!(Wallpaper::Theme.picture(MenuTheme::Winter), Some("winter"));

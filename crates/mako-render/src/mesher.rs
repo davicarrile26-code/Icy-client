@@ -540,7 +540,10 @@ pub struct SectionSnapshot {
 
 fn load_pots(out: &mut Vec<(u16, u8)>, world: &World, pos: SectionPos) {
     let size = SECTION_SIZE as i32;
-    for (at, contents) in world.tiles.flower_pots_in_column(ColumnPos { x: pos.x, z: pos.z }) {
+    for (at, contents) in world
+        .tiles
+        .flower_pots_in_column(ColumnPos { x: pos.x, z: pos.z })
+    {
         let local = [
             at[0] - pos.x * size,
             at[1] - pos.y * size,
@@ -2951,11 +2954,7 @@ mod tests {
     #[test]
     fn flower_pot_contents_are_sorted_for_binary_search() {
         let mut w = world();
-        for (at, contents) in [
-            ([5, 3, 3], 1),
-            ([3, 3, 3], 0),
-            ([4, 3, 3], 2),
-        ] {
+        for (at, contents) in [([5, 3, 3], 1), ([3, 3, 3], 0), ([4, 3, 3], 2)] {
             w.set_block(at[0], at[1], at[2], BlockState::new(140, 0));
             w.tiles
                 .set_data(at, mako_world::TileData::FlowerPot { contents });

@@ -47,10 +47,17 @@ impl GameSession {
     }
 
     pub fn offline(name: String, uuid: String) -> Self {
-        Self { name, uuid, access_token: Secret::new("offline".into()), offline: true }
+        Self {
+            name,
+            uuid,
+            access_token: Secret::new("offline".into()),
+            offline: true,
+        }
     }
 
-    pub fn is_offline(&self) -> bool { self.offline }
+    pub fn is_offline(&self) -> bool {
+        self.offline
+    }
 
     pub fn is_valid(&self) -> bool {
         valid_name(&self.name) && valid_uuid(&self.uuid) && valid_token(self.access_token.expose())
@@ -77,7 +84,9 @@ impl GameSession {
 impl Auth {
     pub fn join_server(&self, session: &GameSession, server_hash: &str) -> Result<(), AuthError> {
         // Offline profiles are valid only on servers configured for offline-mode.
-        if session.is_offline() { return Ok(()); }
+        if session.is_offline() {
+            return Ok(());
+        }
         let body = json!({
             "accessToken": session.access_token.expose(),
             "selectedProfile": session.uuid,

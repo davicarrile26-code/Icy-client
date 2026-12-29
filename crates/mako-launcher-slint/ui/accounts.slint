@@ -442,9 +442,14 @@ export component SignInDialog inherits Rectangle {
                     wrap: word-wrap;
                 }
 
+                Text {
+                    text: "Minecraft nickname";
+                    color: Theme.soft;
+                    font-size: 0.8125 * Theme.rem;
+                }
+
                 TextInput {
                     text <=> AccountState.offline-name;
-                    placeholder-text: "Minecraft nickname";
                     width: 100%;
                 }
 

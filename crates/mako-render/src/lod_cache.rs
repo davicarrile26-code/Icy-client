@@ -169,16 +169,13 @@ impl LodWorkers {
                         worker_palette.as_deref(),
                         &worker_sender,
                     );
-                })
-            {
+                }) {
                 Ok(worker) => workers.push(worker),
                 Err(error) => log::warn!("could not start LOD worker {index}: {error}"),
             }
         }
         if workers.is_empty() {
-            log::warn!(
-                "no LOD worker threads could be started; building LOD tiles synchronously"
-            );
+            log::warn!("no LOD worker threads could be started; building LOD tiles synchronously");
         }
         drop(sender);
         Self {
@@ -457,7 +454,10 @@ mod tests {
         while workers.built() < 3 && Instant::now() < deadline {
             std::thread::yield_now();
         }
-        assert!(workers.built() >= 3, "worker did not fill its result channel");
+        assert!(
+            workers.built() >= 3,
+            "worker did not fill its result channel"
+        );
         drop(workers);
     }
 

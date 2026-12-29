@@ -20,7 +20,9 @@ pub struct Entry {
     pub offline: bool,
 }
 
-fn is_false(value: &bool) -> bool { !*value }
+fn is_false(value: &bool) -> bool {
+    !*value
+}
 
 fn valid_skin(hash: &str) -> bool {
     (1..=128).contains(&hash.len()) && hash.bytes().all(|c| c.is_ascii_hexdigit())
@@ -76,7 +78,12 @@ impl Roster {
         } else if self.entries.len() >= MAX_ACCOUNTS {
             return false;
         } else {
-            self.entries.push(Entry { uuid: uuid.to_string(), name: name.to_string(), skin: None, offline });
+            self.entries.push(Entry {
+                uuid: uuid.to_string(),
+                name: name.to_string(),
+                skin: None,
+                offline,
+            });
         }
         self.active = Some(uuid.to_string());
         true

@@ -756,7 +756,8 @@ impl EntitiesV774 {
                 let shader = device.create_shader_module(wgpu::include_wgsl!("entities.wgsl"));
                 // Keep glint sampling in its own module: Naga's GL backend can merge
                 // sampling from multiple fragment entry points into conflicting samplers.
-                let glint_shader = device.create_shader_module(wgpu::include_wgsl!("entities_glint.wgsl"));
+                let glint_shader =
+                    device.create_shader_module(wgpu::include_wgsl!("entities_glint.wgsl"));
                 let pipeline = |module: &wgpu::ShaderModule,
                                 cull_mode: Option<wgpu::Face>,
                                 depth_write: bool,
@@ -818,7 +819,14 @@ impl EntitiesV774 {
                 };
                 Pipelines {
                     opaque: pipeline(&shader, None, true, "fs_main", alpha, all),
-                    translucent: pipeline(&shader, Some(wgpu::Face::Back), false, "fs_main", alpha, all),
+                    translucent: pipeline(
+                        &shader,
+                        Some(wgpu::Face::Back),
+                        false,
+                        "fs_main",
+                        alpha,
+                        all,
+                    ),
                     hand: pipeline(&shader, None, true, "fs_main", alpha, all),
                     glint: pipeline(
                         &glint_shader,
@@ -831,7 +839,14 @@ impl EntitiesV774 {
                         },
                         all,
                     ),
-                    mask: pipeline(&shader, None, true, "fs_mask", alpha, wgpu::ColorWrites::empty()),
+                    mask: pipeline(
+                        &shader,
+                        None,
+                        true,
+                        "fs_mask",
+                        alpha,
+                        wgpu::ColorWrites::empty(),
+                    ),
                 }
             })
         };

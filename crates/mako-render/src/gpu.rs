@@ -533,13 +533,20 @@ pub fn instance_flags() -> wgpu::InstanceFlags {
 }
 
 pub fn backend_candidates() -> Vec<wgpu::Backends> {
-    preferred_backends(wgpu::Backends::from_env(), cfg!(windows), cfg!(target_os = "macos"))
+    preferred_backends(
+        wgpu::Backends::from_env(),
+        cfg!(windows),
+        cfg!(target_os = "macos"),
+    )
 }
 
 pub fn backend_candidates_preferring(preferred: wgpu::Backends) -> Vec<wgpu::Backends> {
     match wgpu::Backends::from_env() {
         Some(backends) => vec![backends],
-        None => with_preferred(preferred, preferred_backends(None, cfg!(windows), cfg!(target_os = "macos"))),
+        None => with_preferred(
+            preferred,
+            preferred_backends(None, cfg!(windows), cfg!(target_os = "macos")),
+        ),
     }
 }
 
@@ -552,7 +559,11 @@ fn preferred_backends(
         Some(backends) => vec![backends],
         // Keep OpenGL first on Windows: it is often the only working path on older
         // Radeon cards. Vulkan and DX12 remain independent fallbacks.
-        None if windows => vec![wgpu::Backends::GL, wgpu::Backends::VULKAN, wgpu::Backends::DX12],
+        None if windows => vec![
+            wgpu::Backends::GL,
+            wgpu::Backends::VULKAN,
+            wgpu::Backends::DX12,
+        ],
         // Metal is the native path on macOS; OpenGL remains a compatibility fallback.
         None if macos => vec![wgpu::Backends::METAL, wgpu::Backends::GL],
         // Try Vulkan and OpenGL separately so a failure in one driver cannot hide the other.

@@ -1441,8 +1441,7 @@ mod tests {
         let mut hud = hud();
         let size = (427.0, 240.0);
         hud.screen = Screen::Paused;
-        hud.profile
-            .set("Icy", None, mako_world::SkinModel::Classic);
+        hud.profile.set("Icy", None, mako_world::SkinModel::Classic);
         let chip = profile_chip::rect(size.0, PROFILE_TOP, "Icy");
         hud.set_cursor(chip.x + 1.0, chip.y + 1.0);
         assert_eq!(hud.click(size), None);

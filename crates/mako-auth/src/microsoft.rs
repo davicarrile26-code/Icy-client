@@ -79,16 +79,19 @@ impl Auth {
         if reply.status.is_success() {
             return tokens(&reply.json(SERVICE)?);
         }
-        Err(AuthError::Status { service: SERVICE, status: reply.status.as_u16() })
+        Err(AuthError::Status {
+            service: SERVICE,
+            status: reply.status.as_u16(),
+        })
     }
 
     pub fn start_device_code(&self, client_id: &str) -> Result<DeviceCode, AuthError> {
         let url = format!("{}/oauth20_connect.srf", self.endpoints().microsoft_legacy);
-        let reply = self.send(
-            self.http()
-                .post(url)
-                .form(&[("client_id", client_id), ("scope", SCOPE), ("response_type", "device_code")]),
-        )?;
+        let reply = self.send(self.http().post(url).form(&[
+            ("client_id", client_id),
+            ("scope", SCOPE),
+            ("response_type", "device_code"),
+        ]))?;
         if !reply.status.is_success() {
             return Err(AuthError::Status {
                 service: SERVICE,
@@ -97,7 +100,10 @@ impl Auth {
         }
         let code: DeviceCodeReply = reply.json(SERVICE)?;
         if !readable(&code.user_code, 32)
-            || !code.user_code.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+            || !code
+                .user_code
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
             || !readable(&code.verification_uri, 256)
             || !valid_token(code.device_code.expose())
         {
@@ -109,11 +115,16 @@ impl Auth {
         let mut verification_url =
             Url::parse(&code.verification_uri).map_err(|_| AuthError::Unexpected(SERVICE))?;
         if verification_url.scheme() != "https"
-            || !matches!(verification_url.host_str(), Some("microsoft.com" | "www.microsoft.com"))
+            || !matches!(
+                verification_url.host_str(),
+                Some("microsoft.com" | "www.microsoft.com")
+            )
         {
             return Err(AuthError::Unexpected(SERVICE));
         }
-        verification_url.query_pairs_mut().append_pair("otc", &code.user_code);
+        verification_url
+            .query_pairs_mut()
+            .append_pair("otc", &code.user_code);
         let verification_uri = verification_url.to_string();
         Ok(DeviceCode {
             user_code: code.user_code,
@@ -252,7 +263,10 @@ pub(crate) mod tests {
             "/oauth20_connect.srf" => {
                 assert_eq!(request.form("client_id").as_deref(), Some(CLIENT));
                 assert_eq!(request.form("scope").as_deref(), Some(SCOPE));
-                assert_eq!(request.form("response_type").as_deref(), Some("device_code"));
+                assert_eq!(
+                    request.form("response_type").as_deref(),
+                    Some("device_code")
+                );
                 device_reply(0)
             }
             "/oauth20_token.srf" => {

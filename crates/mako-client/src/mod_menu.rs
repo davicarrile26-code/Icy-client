@@ -488,7 +488,9 @@ impl Row {
             Self::Wallpaper => {
                 "Shows the theme picture, the spinning title panorama or no picture."
             }
-            Self::Accent => "The color of switches, sliders and highlights in the Icy Client menus.",
+            Self::Accent => {
+                "The color of switches, sliders and highlights in the Icy Client menus."
+            }
             Self::PanelOpacity => "How dark the menu window is. Lower shows more of the picture.",
             Self::ButtonStyle => {
                 "Vanilla draws the title screen buttons like Minecraft. Modern draws rounded dark buttons."

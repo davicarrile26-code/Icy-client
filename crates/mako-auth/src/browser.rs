@@ -39,8 +39,11 @@ impl Auth {
         let redirect = Url::parse(&format!("http://127.0.0.1:{port}"))
             .map_err(|_| AuthError::BrowserUnavailable)?;
         let state = random_secret()?;
-        let mut authorization = Url::parse(&format!("{}/oauth20_authorize.srf", self.endpoints().microsoft_legacy))
-            .map_err(|_| AuthError::BrowserUnavailable)?;
+        let mut authorization = Url::parse(&format!(
+            "{}/oauth20_authorize.srf",
+            self.endpoints().microsoft_legacy
+        ))
+        .map_err(|_| AuthError::BrowserUnavailable)?;
         authorization.query_pairs_mut().extend_pairs([
             ("client_id", client_id),
             ("response_type", "code"),
@@ -266,7 +269,10 @@ mod tests {
         });
         let requests = server.requests.lock().unwrap();
         assert_eq!(requests.len(), 1);
-        assert_eq!(requests[0].form("client_id").as_deref(), Some("test-client"));
+        assert_eq!(
+            requests[0].form("client_id").as_deref(),
+            Some("test-client")
+        );
         assert_eq!(
             requests[0].form("redirect_uri").as_deref(),
             Some(params["redirect_uri"].as_str())

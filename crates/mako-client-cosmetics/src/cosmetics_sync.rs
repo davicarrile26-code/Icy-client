@@ -27,7 +27,8 @@ const PLAY_REPORT_EVERY: Duration = Duration::from_secs(10 * 60);
 const PLAY_STEP_MAX: Duration = Duration::from_secs(2);
 const FLUSH_WAIT: Duration = Duration::from_secs(3);
 const NO_BUY: &str = "The cosmetics server cannot be reached. You were not charged.";
-const UNSURE_BUY: &str = "No answer from the cosmetics server. Check your coins before you try again.";
+const UNSURE_BUY: &str =
+    "No answer from the cosmetics server. Check your coins before you try again.";
 const NO_BUY_SESSION: &str = "Sign in with your Minecraft account to use the Store.";
 
 use crate::owner_badge::next_badge_generation;
