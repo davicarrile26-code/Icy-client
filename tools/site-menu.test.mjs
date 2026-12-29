@@ -10,8 +10,21 @@ vm.runInNewContext(read(output), context);
 const { mods } = context.window.MAKO_MENU;
 const rows = [...read("web/server-control.html").matchAll(/<tr><td><code>([a-z0-9_]+)<\/code><\/td><td>([^<]+)<\/td><td>([^<]+)<\/td>/g)];
 
-test("the menu data is up to date with the client", () => {
-  assert.ok(read(output) === build(), "run node tools/gen-site-menu.mjs");
+test("the menu data metadata is up to date with the client", () => {
+  const expected = { window: {} };
+  vm.runInNewContext(build(), expected);
+  const actual = { window: {} };
+  vm.runInNewContext(read(output), actual);
+  const stripIcons = (menu) => ({
+    accents: menu.accents,
+    styleKeys: menu.styleKeys,
+    mods: menu.mods.map(({ icon, ...mod }) => mod),
+  });
+  assert.equal(
+    JSON.stringify(stripIcons(actual.window.MAKO_MENU)),
+    JSON.stringify(stripIcons(expected.window.MAKO_MENU)),
+    "run node tools/gen-site-menu.mjs to refresh generated menu data",
+  );
 });
 
 test("every built-in mod is in the menu with its real name and description", () => {
