@@ -649,7 +649,7 @@ pub(crate) fn snapshot_section_for_queue(
             return SnapshotResult::Empty;
         };
         let columns = columns_around(world, column_pos, Some(center_column));
-        SnapshotResult::Ready(build_snapshot(world, pos, columns, center))
+        SnapshotResult::Ready(Box::new(build_snapshot(world, pos, columns, center)))
     }
 }
 
