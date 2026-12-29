@@ -162,10 +162,10 @@ struct Builtin {
 static BUILTIN: [Builtin; 4] = [
     Builtin {
         item: "mako_beta",
-        label: "Mako Beta",
+        label: "Icy Beta",
         hint: "For players who report a bug",
         locked: "Report a bug to get a code for it",
-        about: "The cape of the first Mako players. Found a bug? Report it on GitHub or in our Discord with the steps to see it, and we send you a code for this cape.",
+        about: "The cape of the first Icy Client players. Found a bug? Report it on GitHub or in our Discord with the steps to see it, and we send you a code for this cape.",
         key: "mako-beta",
         png: include_bytes!("../assets/capes/mako-beta.png"),
         hd: Some(include_bytes!("../assets/capes/mako-beta-hd.png")),
@@ -175,8 +175,8 @@ static BUILTIN: [Builtin; 4] = [
         item: "mako_contributor",
         label: "Contributor",
         hint: "For people with 100 merged commits",
-        locked: "Get 100 commits merged into Mako to earn it",
-        about: "For people who help build Mako. Get at least 100 commits merged into makoclient/makoclient and you earn a code for this cape.",
+        locked: "Get 100 commits merged into Icy Client to earn it",
+        about: "For people who help build Icy Client. Get at least 100 commits merged into davicarrile26-code/Icy-client and you earn a code for this cape.",
         key: "contributor",
         png: include_bytes!("../assets/capes/contributor.png"),
         hd: Some(include_bytes!("../assets/capes/contributor-hd.png")),
@@ -1206,7 +1206,7 @@ mod tests {
         assert!(registry.entry(new).unwrap().art.is_none());
         assert_eq!(*registry.index.get("test_new").unwrap(), new);
         let beta = registry.entry(CapeChoice::MAKO_BETA).unwrap();
-        assert_eq!(&*beta.art.as_ref().unwrap().label, "Mako Beta");
+        assert_eq!(&*beta.art.as_ref().unwrap().label, "Icy Beta");
     }
 
     fn capes(n: u16) -> Vec<CapeChoice> {
