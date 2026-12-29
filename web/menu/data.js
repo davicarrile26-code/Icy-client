@@ -1,6 +1,6 @@
 // Made by tools/gen-site-menu.mjs. Do not edit.
 window.MAKO_MENU = {
-accents: ["#27a9e1","#3b82f6","#14b8a6","#22c55e","#f59e0b","#ef4444","#a78bfa","#e5e7eb"],
+accents: ["#f0442e","#3b82f6","#14b8a6","#22c55e","#f59e0b","#ef4444","#a78bfa","#e5e7eb"],
 styleKeys: ["background","blur","background_color","text_color","border","border_color","match_theme"],
 mods: [
 {"id":"keystrokes","name":"Keystrokes","description":"Shows your movement keys and mouse buttons.","category":0,"hud":[1,0],"settings":[["mouse","t","Show mouse buttons",true],["space","t","Show space bar",true],["mouse_cps","t","Show CPS on mouse buttons",false],["background","t","Background",true],["blur","t","Blur behind",false],["background_color","o","Background color","0f121799",true],["text_color","o","Text color","ffffffff",false],["border","t","Border",false],["border_color","o","Border color","ffffff66",true],["match_theme","t","Match theme",false]],"icon":"<g transform=\"translate(1 1)\"><path shape-rendering=\"crispEdges\" d=\"M5 0h4v1h-4zM5 1h1v1h-1zM8 1h1v1h-1zM5 2h1v1h-1zM8 2h1v1h-1zM5 3h4v1h-4zM0 5h4v1h-4zM5 5h4v1h-4zM10 5h4v1h-4zM0 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM0 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM0 8h4v1h-4zM5 8h4v1h-4zM10 8h4v1h-4zM0 10h14v1h-14zM0 11h1v1h-1zM13 11h1v1h-1zM0 12h14v1h-14z\"/></g>"},
