@@ -57,7 +57,7 @@ pub fn open(applied: Option<PathBuf>) -> Result<(), String> {
         std::env::var_os(LAUNCHER_EXE_ENV).map(PathBuf::from),
         game.as_deref(),
     )
-    .ok_or("The Theme Studio needs the new Mako launcher, which was not found.")?;
+    .ok_or("The Theme Studio needs the new Icy Client launcher, which was not found.")?;
     let mut command = Command::new(exe);
     command.arg("--theme-studio");
     if let Some(theme) = applied.filter(|path| path.is_file()).or_else(|| {
