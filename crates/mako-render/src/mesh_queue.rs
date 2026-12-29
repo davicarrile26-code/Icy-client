@@ -430,7 +430,7 @@ impl MeshQueue {
             };
             let job = Job::Mesh {
                 epoch,
-                snap: Box::new(snap),
+                snap,
                 settings: self.settings,
             };
             if jobs.send(job).is_err() {
