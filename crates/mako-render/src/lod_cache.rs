@@ -423,6 +423,33 @@ mod tests {
     }
 
     #[test]
+    fn tiles_are_built_inline_when_no_worker_thread_can_start() {
+        let shared = Arc::new(Shared {
+            queue: Mutex::new(Queue::default()),
+            wake: Condvar::new(),
+            build_nanos: AtomicU64::new(0),
+            built: AtomicU64::new(0),
+        });
+        let (_sender, results) = sync_channel(1);
+        let workers = LodWorkers {
+            shared,
+            source: Arc::new(Hills),
+            palette: None,
+            results: Some(results),
+            threads: Vec::new(),
+        };
+
+        workers.replace_queue(vec![key(0), key(1), key(2)]);
+        let completed = workers.take(2);
+
+        assert_eq!(completed.len(), 2);
+        assert_eq!(workers.built(), 2);
+        assert!(!workers.idle());
+        assert_eq!(workers.take(2).len(), 1);
+        assert!(workers.idle());
+    }
+
+    #[test]
     fn dropping_workers_unblocks_a_full_result_channel() {
         let workers = LodWorkers::spawn(Arc::new(Hills), None, 1);
         workers.replace_queue((0..64).map(key).collect());
