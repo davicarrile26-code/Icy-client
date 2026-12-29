@@ -533,23 +533,30 @@ pub fn instance_flags() -> wgpu::InstanceFlags {
 }
 
 pub fn backend_candidates() -> Vec<wgpu::Backends> {
-    preferred_backends(wgpu::Backends::from_env(), cfg!(windows))
+    preferred_backends(wgpu::Backends::from_env(), cfg!(windows), cfg!(target_os = "macos"))
 }
 
 pub fn backend_candidates_preferring(preferred: wgpu::Backends) -> Vec<wgpu::Backends> {
     match wgpu::Backends::from_env() {
         Some(backends) => vec![backends],
-        None => with_preferred(preferred, preferred_backends(None, cfg!(windows))),
+        None => with_preferred(preferred, preferred_backends(None, cfg!(windows), cfg!(target_os = "macos"))),
     }
 }
 
-fn preferred_backends(from_env: Option<wgpu::Backends>, windows: bool) -> Vec<wgpu::Backends> {
+fn preferred_backends(
+    from_env: Option<wgpu::Backends>,
+    windows: bool,
+    macos: bool,
+) -> Vec<wgpu::Backends> {
     match from_env {
         Some(backends) => vec![backends],
-        // Older Radeon cards may expose their working driver through OpenGL,
-        // while DX12 can expose only Microsoft's software adapter.
+        // Keep OpenGL first on Windows: it is often the only working path on older
+        // Radeon cards. Vulkan and DX12 remain independent fallbacks.
         None if windows => vec![wgpu::Backends::GL, wgpu::Backends::VULKAN, wgpu::Backends::DX12],
-        None => vec![wgpu::Backends::all()],
+        // Metal is the native path on macOS; OpenGL remains a compatibility fallback.
+        None if macos => vec![wgpu::Backends::METAL, wgpu::Backends::GL],
+        // Try Vulkan and OpenGL separately so a failure in one driver cannot hide the other.
+        None => vec![wgpu::Backends::VULKAN, wgpu::Backends::GL],
     }
 }
 
@@ -718,40 +725,91 @@ async fn find_gpu(
     surface: Option<&wgpu::Surface<'static>>,
 ) -> Result<FoundGpu, RenderError> {
     let begun = Instant::now();
-    let adapter = instance
-        .request_adapter(&wgpu::RequestAdapterOptions {
-            power_preference: wgpu::PowerPreference::HighPerformance,
-            compatible_surface: surface,
-            force_fallback_adapter: false,
-            apply_limit_buckets: false,
-        })
-        .await?;
-    let adapter_time = begun.elapsed();
-    let adapter_info = adapter.get_info();
-    log::info!(
-        "selected graphics adapter: {} ({:?}, {:?}, driver {} {})",
-        adapter_info.name,
-        adapter_info.backend,
-        adapter_info.device_type,
-        adapter_info.driver,
-        adapter_info.driver_info
-    );
-    if cfg!(windows) && adapter_info.device_type == wgpu::DeviceType::Cpu {
-        return Err(RenderError::SoftwareAdapter(adapter_info.name));
+    let mut adapter_error = None;
+    let mut device_error = None;
+    let mut software_adapter = None;
+
+    // Hybrid laptops and older drivers sometimes expose a usable integrated GPU
+    // even when the high-performance adapter cannot create a device.
+    for power_preference in [
+        wgpu::PowerPreference::HighPerformance,
+        wgpu::PowerPreference::LowPower,
+    ] {
+        let adapter = match instance
+            .request_adapter(&wgpu::RequestAdapterOptions {
+                power_preference,
+                compatible_surface: surface,
+                force_fallback_adapter: false,
+                apply_limit_buckets: false,
+            })
+            .await
+        {
+            Ok(adapter) => adapter,
+            Err(error) => {
+                adapter_error = Some(error);
+                continue;
+            }
+        };
+
+        let adapter_info = adapter.get_info();
+        log::info!(
+            "found graphics adapter: {} ({:?}, {:?}, driver {} {}) with {power_preference:?} preference",
+            adapter_info.name,
+            adapter_info.backend,
+            adapter_info.device_type,
+            adapter_info.driver,
+            adapter_info.driver_info
+        );
+        if cfg!(windows) && adapter_info.device_type == wgpu::DeviceType::Cpu {
+            software_adapter = Some(adapter_info.name);
+            continue;
+        }
+
+        let adapter_time = begun.elapsed();
+        let device_started = Instant::now();
+        let (device, queue) = match open_device(&adapter).await {
+            Ok(device) => device,
+            Err(error) => {
+                log::warn!(
+                    "cannot create a device for {} ({:?}): {error}",
+                    adapter_info.name,
+                    adapter_info.backend
+                );
+                device_error = Some(error);
+                continue;
+            }
+        };
+        log::info!(
+            "selected graphics adapter: {} ({:?}, {:?}, driver {} {})",
+            adapter_info.name,
+            adapter_info.backend,
+            adapter_info.device_type,
+            adapter_info.driver,
+            adapter_info.driver_info
+        );
+        let gpu = Gpu {
+            device,
+            queue,
+            adapter_info,
+            multi_draw: multi_draw_supported(&adapter),
+        };
+        return Ok(FoundGpu {
+            adapter,
+            gpu,
+            adapter_time,
+            device_time: device_started.elapsed(),
+        });
     }
-    let (device, queue) = open_device(&adapter).await?;
-    let gpu = Gpu {
-        device,
-        queue,
-        adapter_info,
-        multi_draw: multi_draw_supported(&adapter),
-    };
-    Ok(FoundGpu {
-        adapter,
-        gpu,
-        adapter_time,
-        device_time: begun.elapsed() - adapter_time,
-    })
+
+    if let Some(error) = device_error {
+        return Err(RenderError::Device(error));
+    }
+    if let Some(name) = software_adapter {
+        return Err(RenderError::SoftwareAdapter(name));
+    }
+    Err(RenderError::Adapter(adapter_error.expect(
+        "both adapter preference requests failed without an adapter",
+    )))
 }
 
 impl FoundGpu {
@@ -3172,15 +3230,22 @@ mod tests {
     }
 
     #[test]
-    fn windows_tries_opengl_then_vulkan_then_dx12_and_the_environment_wins() {
+    fn each_platform_has_independent_graphics_backend_fallbacks() {
         use wgpu::Backends;
         assert_eq!(
-            preferred_backends(None, true),
+            preferred_backends(None, true, false),
             [Backends::GL, Backends::VULKAN, Backends::DX12]
         );
-        assert_eq!(preferred_backends(None, false), [Backends::all()]);
         assert_eq!(
-            preferred_backends(Some(Backends::VULKAN), true),
+            preferred_backends(None, false, true),
+            [Backends::METAL, Backends::GL]
+        );
+        assert_eq!(
+            preferred_backends(None, false, false),
+            [Backends::VULKAN, Backends::GL]
+        );
+        assert_eq!(
+            preferred_backends(Some(Backends::VULKAN), true, false),
             [Backends::VULKAN]
         );
     }
