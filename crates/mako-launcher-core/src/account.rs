@@ -1429,7 +1429,7 @@ mod tests {
 
         let none = self::accounts(&mock, &items, None);
         assert!(!none.view().available);
-        assert_eq!(none.sign_in(false, || {}), Err(NO_SIGN_IN.to_string()));
+        assert_eq!(none.sign_in(|| {}), Err(NO_SIGN_IN.to_string()));
         assert_eq!(none.session_for_launch(), Err(NO_SIGN_IN.to_string()));
     }
 
