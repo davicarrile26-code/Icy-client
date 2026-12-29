@@ -33,7 +33,7 @@ impl Item {
     pub fn note(&self) -> &'static str {
         match self.offer {
             Offer::Code => "With a code",
-            Offer::Coins(_) => "With Mako Coins",
+            Offer::Coins(_) => "With Icy Coins",
             Offer::Free => "Free",
         }
     }
