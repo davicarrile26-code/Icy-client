@@ -5810,7 +5810,7 @@ impl ModMenu {
                 let seg = Self::right_control(rect, 176.0, 14.0);
                 let themes = MenuTheme::ALL.map(|theme| {
                     let label = match theme {
-                        MenuTheme::Default => "Mako",
+                        MenuTheme::Default => "Icy",
                         MenuTheme::Sakura => "Sakura",
                         MenuTheme::Autumn => "Autumn",
                         MenuTheme::Winter => "Winter",
