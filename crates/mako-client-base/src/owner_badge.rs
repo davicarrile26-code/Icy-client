@@ -1,4 +1,4 @@
-//! Which players are the Mako owner. The account server says so in its public lookup, and the tab list
+//! Which players are the Icy Client owner. The account server says so in its public lookup, and the tab list
 //! draws the badge of these players in its own colour.
 
 use std::sync::atomic::{AtomicU64, Ordering};
