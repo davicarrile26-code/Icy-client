@@ -560,7 +560,7 @@ fn load_pots(out: &mut Vec<(u16, u8)>, world: &World, pos: SectionPos) {
 pub(crate) enum SnapshotResult {
     MissingNeighbours,
     Empty,
-    Ready(SectionSnapshot),
+    Ready(Box<SectionSnapshot>),
 }
 
 fn columns_around<'a>(
@@ -632,7 +632,7 @@ pub(crate) fn snapshot_section_for_queue(
         else {
             return SnapshotResult::Empty;
         };
-        SnapshotResult::Ready(build_snapshot(world, pos, columns, center))
+        SnapshotResult::Ready(Box::new(build_snapshot(world, pos, columns, center)))
     } else {
         let Some(center_column) = center_column else {
             return SnapshotResult::Empty;
@@ -655,7 +655,7 @@ pub(crate) fn snapshot_section_for_queue(
 
 pub fn snapshot_section(world: &World, pos: SectionPos) -> Option<SectionSnapshot> {
     match snapshot_section_for_queue(world, pos, false) {
-        SnapshotResult::Ready(snapshot) => Some(snapshot),
+        SnapshotResult::Ready(snapshot) => Some(*snapshot),
         SnapshotResult::MissingNeighbours | SnapshotResult::Empty => None,
     }
 }
