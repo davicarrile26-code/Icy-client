@@ -802,7 +802,7 @@ async fn find_gpu(
     }
 
     if let Some(error) = device_error {
-        return Err(RenderError::Device(error));
+        return Err(error);
     }
     if let Some(name) = software_adapter {
         return Err(RenderError::SoftwareAdapter(name));
