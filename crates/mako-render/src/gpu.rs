@@ -115,6 +115,8 @@ const MIB: u64 = 1024 * 1024;
 pub enum RenderError {
     #[error("no suitable graphics adapter: {0}")]
     Adapter(#[from] wgpu::RequestAdapterError),
+    #[error("no suitable graphics adapter was found")]
+    NoAdapter,
     #[error("Windows selected the software graphics adapter {0}; trying another graphics API")]
     SoftwareAdapter(String),
     #[error("cannot open graphics device: {0}")]
@@ -818,9 +820,10 @@ async fn find_gpu(
     if let Some(name) = software_adapter {
         return Err(RenderError::SoftwareAdapter(name));
     }
-    Err(RenderError::Adapter(adapter_error.expect(
-        "both adapter preference requests failed without an adapter",
-    )))
+    match adapter_error {
+        Some(error) => Err(RenderError::Adapter(error)),
+        None => Err(RenderError::NoAdapter),
+    }
 }
 
 impl FoundGpu {
