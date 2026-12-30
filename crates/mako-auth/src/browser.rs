@@ -4,7 +4,6 @@ use std::time::{Duration, Instant};
 
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use reqwest::Url;
-use sha2::{Digest, Sha256};
 
 use crate::{Auth, AuthError, SCOPE, Secret, valid_token};
 
@@ -18,7 +17,6 @@ pub struct BrowserSignIn {
     authorization: Url,
     redirect: Url,
     state: Secret,
-    verifier: Secret,
 }
 
 fn random_secret() -> Result<Secret, AuthError> {
@@ -38,30 +36,27 @@ impl Auth {
             .local_addr()
             .map_err(|_| AuthError::BrowserUnavailable)?
             .port();
-        let redirect = Url::parse(&format!("http://localhost:{port}/"))
+        let redirect = Url::parse(&format!("http://127.0.0.1:{port}"))
             .map_err(|_| AuthError::BrowserUnavailable)?;
         let state = random_secret()?;
-        let verifier = random_secret()?;
-        let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.expose()));
-        let mut authorization = Url::parse(&format!("{}/authorize", self.endpoints().microsoft))
-            .map_err(|_| AuthError::BrowserUnavailable)?;
+        let mut authorization = Url::parse(&format!(
+            "{}/oauth20_authorize.srf",
+            self.endpoints().microsoft_legacy
+        ))
+        .map_err(|_| AuthError::BrowserUnavailable)?;
         authorization.query_pairs_mut().extend_pairs([
             ("client_id", client_id),
             ("response_type", "code"),
-            ("response_mode", "query"),
-            ("prompt", "select_account"),
             ("redirect_uri", redirect.as_str()),
             ("scope", SCOPE),
+            ("prompt", "select_account"),
             ("state", state.expose()),
-            ("code_challenge", &challenge),
-            ("code_challenge_method", "S256"),
         ]);
         Ok(BrowserSignIn {
             listener,
             authorization,
             redirect,
             state,
-            verifier,
         })
     }
 }
@@ -73,10 +68,6 @@ impl BrowserSignIn {
 
     pub(crate) fn redirect_uri(&self) -> &str {
         self.redirect.as_str()
-    }
-
-    pub(crate) fn verifier(&self) -> &str {
-        self.verifier.expose()
     }
 
     fn callback(&self, request: &str) -> Option<Result<Secret, AuthError>> {
@@ -164,17 +155,15 @@ macro_rules! return_page {
             "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">",
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
             $refresh,
-            "<title>", $title, " · Mako Client</title><style>",
-            "html,body{margin:0;height:100%;background:#02060f;color:#eef4fa;",
+            "<title>", $title, " · Icy Client</title><style>",
+            "html,body{margin:0;height:100%;background:#080707;color:#fff1e9;",
             "font:400 16px/1.6 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}",
             "main{min-height:100%;display:flex;flex-direction:column;align-items:center;",
             "justify-content:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center}",
-            "svg{width:min(260px,70vw);height:auto}",
             "h1{margin:8px 0 0;font-size:26px;font-weight:600}",
-            "p{margin:0;color:#9fb7d6}",
-            "a{color:#5aa2ff}",
+            "p{margin:0;color:#d2c2bc}",
+            "a{color:#ff963f}",
             "</style></head><body><main>",
-            include_str!("../../../web/assets/mako-logo-on-dark.svg"),
             "<h1>", $title, "</h1>",
             $("<p>", $line, "</p>",)+
             "</main></body></html>"
@@ -184,15 +173,15 @@ macro_rules! return_page {
 
 const SIGNED_IN_PAGE: &str = return_page!(
     "You are signed in",
-    "<meta http-equiv=\"refresh\" content=\"4;url=https://makoclient.com/\">",
-    "Mako Launcher is back in front and finishes the rest.",
-    "You can close this tab. It moves on to <a href=\"https://makoclient.com/\">makoclient.com</a> in a moment."
+    "",
+    "Icy Client is back in front and finishes the rest.",
+    "You can close this tab and return to Icy Client."
 );
 
 const NOT_SIGNED_IN_PAGE: &str = return_page!(
     "Sign-in did not finish",
     "",
-    "Go back to Mako Launcher to try again. You can close this tab."
+    "Go back to Icy Client to try again. You can close this tab."
 );
 
 fn respond(stream: &mut TcpStream, signed_in: Option<bool>) {
@@ -206,7 +195,7 @@ fn respond(stream: &mut TcpStream, signed_in: Option<bool>) {
     } else {
         (
             "400 Bad Request",
-            "This sign-in request did not match Mako Client.",
+            "This sign-in request did not match Icy Client.",
         )
     };
     let _ = stream.set_write_timeout(Some(REQUEST_TIMEOUT));
@@ -239,9 +228,9 @@ mod tests {
     }
 
     #[test]
-    fn browser_flow_rejects_wrong_state_and_exchanges_the_pkce_code() {
+    fn browser_flow_rejects_wrong_state_and_exchanges_the_legacy_oauth_code() {
         let server = MockServer::start(|request| {
-            assert_eq!(request.path, "/oauth2/v2.0/token");
+            assert_eq!(request.path, "/oauth20_token.srf");
             assert_eq!(
                 request.form("grant_type").as_deref(),
                 Some("authorization_code")
@@ -254,15 +243,16 @@ mod tests {
         });
         let auth = Auth::new(Endpoints::local(&server.base)).unwrap();
         let sign_in = auth.start_browser_sign_in("test-client").unwrap();
+        assert_eq!(sign_in.authorization_url().path(), "/oauth20_authorize.srf");
         let params: std::collections::HashMap<_, _> = sign_in
             .authorization_url()
             .query_pairs()
             .into_owned()
             .collect();
         let port = sign_in.redirect.port().unwrap();
-        assert_eq!(params["redirect_uri"], format!("http://localhost:{port}/"));
-        assert_eq!(params["code_challenge_method"], "S256");
-        assert!(!params.contains_key("code_verifier"));
+        assert_eq!(params["redirect_uri"], format!("http://127.0.0.1:{port}"));
+        assert_eq!(params["client_id"], "test-client");
+        assert_eq!(params["prompt"], "select_account");
         let target = format!("/?code=VALID-CODE&state={}", params["state"]);
         std::thread::scope(|threads| {
             threads.spawn(|| {
@@ -279,10 +269,9 @@ mod tests {
         });
         let requests = server.requests.lock().unwrap();
         assert_eq!(requests.len(), 1);
-        let verifier = requests[0].form("code_verifier").unwrap();
         assert_eq!(
-            URL_SAFE_NO_PAD.encode(Sha256::digest(verifier)),
-            params["code_challenge"]
+            requests[0].form("client_id").as_deref(),
+            Some("test-client")
         );
         assert_eq!(
             requests[0].form("redirect_uri").as_deref(),

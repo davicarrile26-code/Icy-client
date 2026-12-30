@@ -532,6 +532,7 @@ mod tests {
             name: "Notch".into(),
             uuid: "069a79f444e94726a5befca90e38aaf5".into(),
             access_token: mako_auth::Secret::new("SECRET-VALUE".into()),
+            offline: false,
         }
     }
 
@@ -572,6 +573,7 @@ mod tests {
                     name: "jeb_".into(),
                     uuid: uuid.into(),
                     access_token: mako_auth::Secret::new("OTHER-SECRET".into()),
+                    offline: false,
                 })
                 .ok_or_else(|| "not listed".to_string())
         }

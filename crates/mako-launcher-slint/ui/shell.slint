@@ -17,20 +17,20 @@ export enum Page { play, mods, packs, servers, settings }
 
 component Brand inherits Rectangle {
     callback clicked;
-    property <length> mark-width: 2.5 * Theme.rem;
-    property <length> logo-height: 1.75 * Theme.rem;
-    property <length> logo-width: min(6 * Theme.rem, root.logo-height * ThemeArt.logo.width / max(1, ThemeArt.logo.height));
+    property <length> mark-width: 3 * Theme.rem;
+    property <length> logo-height: 2.5 * Theme.rem;
+    property <length> logo-width: min(8.5 * Theme.rem, root.logo-height * ThemeArt.logo.width / max(1, ThemeArt.logo.height));
     property <length> shown-width: ThemeArt.has-logo ? root.logo-width : root.mark-width;
-    width: root.shown-width + gap.width + mako.preferred-width + client.preferred-width;
+    width: root.shown-width + gap.width + icy.preferred-width + client.preferred-width;
     accessible-role: button;
-    accessible-label: "Fired Client home";
+    accessible-label: "Icy Client home";
     accessible-action-default => { root.clicked(); }
 
     if !ThemeArt.has-logo: Image {
         x: -1px;
         width: root.mark-width;
         height: root.mark-width;
-        source: @image-url("../../../launcher/assets/fired-icon.png");
+        source: @image-url("../../../launcher/assets/mark.svg");
     }
 
     if ThemeArt.has-logo: Image {
@@ -48,11 +48,11 @@ component Brand inherits Rectangle {
         width: 0.875 * Theme.rem;
     }
 
-    mako := Text {
+    icy := Text {
         x: gap.x + gap.width;
         y: (root.height - self.height) / 2 + 1px;
         height: Theme.rem;
-        text: "FIRED ";
+        text: "ICY ";
         color: ThemeArt.bar.text;
         font-family: Theme.brand-font;
         font-size: Theme.rem;
@@ -62,9 +62,9 @@ component Brand inherits Rectangle {
     }
 
     client := Text {
-        x: mako.x + mako.preferred-width;
-        y: mako.y;
-        height: mako.height;
+        x: icy.x + icy.preferred-width;
+        y: icy.y;
+        height: icy.height;
         text: "CLIENT";
         // Like the BETA badge: the accent where it reads on the bar.
         color: ThemeArt.behind && !ThemeArt.badge-reads ? ThemeArt.bar.text : Theme.accent-bright;
@@ -413,7 +413,7 @@ export component LauncherShell inherits Rectangle {
             strength: ThemeArt.footer-scrim;
 
             Text {
-                text: "Fired Client " + root.version;
+                text: "Icy Client " + root.version;
                 color: ThemeArt.footer.muted;
                 font-size: Theme.small-size;
                 vertical-alignment: center;

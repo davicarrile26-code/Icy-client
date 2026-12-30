@@ -546,8 +546,8 @@ component LivePreview inherits Rectangle {
             width: self.r.width / max(0.25, frame.seen);
             height: self.r.height / max(0.25, frame.seen);
             border-width: 2px / max(0.25, frame.seen);
-            border-color: #3d9bff;
-            background: #3d9bff1f;
+            border-color: #ff6a2a;
+            background: #ff6a2a1f;
             border-radius: 3px;
 
             Rectangle {
@@ -556,13 +556,13 @@ component LivePreview inherits Rectangle {
                 width: name.preferred-width + Theme.rem;
                 height: 1.625 * Theme.rem / max(0.6, frame.seen);
                 border-radius: 4px;
-                background: #3d9bff;
+                background: #ff6a2a;
 
                 name := Text {
                     x: 0.5 * Theme.rem;
                     height: parent.height;
                     text: StudioPick.label(StudioPick.hovered) + " · click to edit";
-                    color: white;
+                    color: #ff963f;
                     font-size: 0.8125 * Theme.rem / max(0.6, frame.seen);
                     font-weight: Theme.semibold;
                     vertical-alignment: center;
@@ -1137,7 +1137,7 @@ export component ThemeStudio inherits Rectangle {
                         s-bar := Section {
                             index: 2;
                             title: "Top bar and logo";
-                            tip: "Your logo takes the place of the Mako mark in the top bar. Over a picture the bar turns to dark glass so its text stays readable.";
+                            tip: "Your logo takes the place of the Fired Client mark in the top bar. Over a picture the bar turns to dark glass so its text stays readable.";
 
                             SlotCard {
                                 slot: SettingsState.editor-slots[2];

@@ -298,13 +298,13 @@ const SECTIONS: [(Section, &str, &str, Glyph); 7] = [
     (
         Section::General,
         "General",
-        "How the Mako menus look",
+        "How the Icy Client menus look",
         Glyph::Sliders,
     ),
     (
         Section::Performance,
         "Performance",
-        "Mako's own speed options",
+        "Icy Client's performance options",
         Glyph::Gauge,
     ),
     (
@@ -484,11 +484,13 @@ impl Row {
             Self::LauncherTheme => {
                 "Shows the theme picked or made in the launcher's Theme Studio here too: its picture, figure, logo and colors. Edit theme opens the Theme Studio. Picking a built-in theme turns it off."
             }
-            Self::Theme => "Picks the picture behind the Mako menus and the title screen.",
+            Self::Theme => "Picks the picture behind the Icy Client menus and the title screen.",
             Self::Wallpaper => {
                 "Shows the theme picture, the spinning title panorama or no picture."
             }
-            Self::Accent => "The color of switches, sliders and highlights in the Mako menus.",
+            Self::Accent => {
+                "The color of switches, sliders and highlights in the Icy Client menus."
+            }
             Self::PanelOpacity => "How dark the menu window is. Lower shows more of the picture.",
             Self::ButtonStyle => {
                 "Vanilla draws the title screen buttons like Minecraft. Modern draws rounded dark buttons."
@@ -5810,7 +5812,7 @@ impl ModMenu {
                 let seg = Self::right_control(rect, 176.0, 14.0);
                 let themes = MenuTheme::ALL.map(|theme| {
                     let label = match theme {
-                        MenuTheme::Default => "Mako",
+                        MenuTheme::Default => "Icy",
                         MenuTheme::Sakura => "Sakura",
                         MenuTheme::Autumn => "Autumn",
                         MenuTheme::Winter => "Winter",

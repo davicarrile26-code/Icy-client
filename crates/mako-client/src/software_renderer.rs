@@ -4,5 +4,5 @@ pub const NOTICE: [&str; 6] = [
     "so the FPS will be very low.",
     "Install or update the graphics driver",
     "from the maker of your computer or",
-    "graphics card, then start Mako again.",
+    "graphics card, then start Icy Client again.",
 ];

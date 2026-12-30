@@ -1,9 +1,9 @@
 #!/bin/sh
-# Installs or updates Mako Client on Linux for the current user (no root):
+# Installs or updates Icy Client on Linux for the current user (no root):
 #   curl -fsSL https://makoclient.com/install.sh | sh
 # Downloads the newest AppImage from https://github.com/makoclient/makoclient/releases, checks its
 # SHA-256, keeps it as ~/.local/share/mako-client/MakoClient.AppImage (one file, so the launcher can
-# update itself) and adds Mako Launcher to the application menu. Without FUSE the AppImage runs by
+# update itself) and adds Icy Launcher to the application menu. Without FUSE the AppImage runs by
 # unpacking itself to a temporary folder on each start. Run this again to reinstall.
 # Remove: rm -rf ~/.local/share/mako-client ~/.local/bin/mako-launcher
 # ~/.local/share/applications/eu.makomc.launcher.desktop
@@ -16,13 +16,13 @@ bin="$HOME/.local/bin"
 apps="$home_dir/applications"
 
 say() { printf '%s\n' "$*"; }
-fail() { say "mako: $*" >&2; exit 1; }
+fail() { say "icy: $*" >&2; exit 1; }
 
 [ "$(uname -s)" = Linux ] || fail "this installer is for Linux. Windows: https://makoclient.com/download"
 case "$(uname -m)" in
   x86_64 | amd64) arch=x86_64; sums=SHA256SUMS-linux ;;
   aarch64 | arm64) arch=aarch64; sums=SHA256SUMS-linux-aarch64 ;;
-  *) fail "Mako Client has Linux builds for x86_64 and ARM64 only ($(uname -m) is not supported)." ;;
+  *) fail "Icy Client has Linux builds for x86_64 and ARM64 only ($(uname -m) is not supported)." ;;
 esac
 
 if command -v curl >/dev/null 2>&1; then
@@ -36,7 +36,7 @@ else
 fi
 command -v sha256sum >/dev/null 2>&1 || fail "sha256sum is needed (coreutils)."
 
-say "Looking for the newest Mako Client release..."
+say "Looking for the newest Icy Client release..."
 releases="$(get "https://api.github.com/repos/$repo/releases?per_page=20")" || fail "cannot reach GitHub."
 appimage_url="$(printf '%s\n' "$releases" | grep -o "\"browser_download_url\": *\"https://github.com/$repo/releases/download/[^\"]*-linux-$arch\.AppImage\"" | head -n1 | sed 's/.*"\(https[^"]*\)"/\1/')"
 [ -n "$appimage_url" ] || fail "no Linux $arch build found. A new version may be building right now: try again in a few minutes. Releases: https://github.com/$repo/releases"
@@ -68,7 +68,7 @@ mv "$dest.new" "$dest"
 
 cat > "$bin/mako-launcher" <<EOF
 #!/bin/sh
-# Runs Mako Launcher from its AppImage. Without FUSE the AppImage unpacks itself for each start.
+# Runs Icy Launcher from its AppImage. Without FUSE the AppImage unpacks itself for each start.
 if [ ! -e /dev/fuse ] || ! { command -v fusermount3 >/dev/null 2>&1 || command -v fusermount >/dev/null 2>&1; }; then
   export APPIMAGE_EXTRACT_AND_RUN=1
 fi
@@ -82,7 +82,7 @@ icon="$dest/icon.png"
 cat > "$apps/eu.makomc.launcher.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Mako Launcher
+Name=Icy Launcher
 Comment=Free, open-source Minecraft 1.8.9 PvP client
 Exec=$bin/mako-launcher
 Icon=$icon
@@ -93,6 +93,6 @@ EOF
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$apps" >/dev/null 2>&1 || true
 
 say ""
-say "Mako Client is installed. Open Mako Launcher from your application menu, or run: mako-launcher"
+say "Icy Client is installed. Open Icy Launcher from your application menu, or run: mako-launcher"
 case ":$PATH:" in *":$bin:"*) ;; *) say "(Add $bin to your PATH to start it from a terminal.)" ;; esac
 say "The launcher updates itself from now on."

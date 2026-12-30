@@ -132,13 +132,12 @@ fn region_of(pos: SectionPos) -> (i32, i32) {
     )
 }
 
-fn region_reach(region: (i32, i32), eye: Vec3, chunks: Option<u32>) -> Reach {
+fn region_reach_at(region: (i32, i32), eye_x: i64, eye_z: i64, chunks: Option<u32>) -> Reach {
     let Some(chunks) = chunks else {
         return Reach::Inside;
     };
     let chunks = i64::from(chunks);
-    let span = |index: i32, eye: f32| {
-        let eye = (eye / SECTION_EXTENT).floor() as i64;
+    let span = |index: i32, eye: i64| {
         let low = i64::from(index) * i64::from(REGION_CHUNKS);
         let high = low + i64::from(REGION_CHUNKS) - 1;
         let near = if eye < low {
@@ -150,8 +149,8 @@ fn region_reach(region: (i32, i32), eye: Vec3, chunks: Option<u32>) -> Reach {
         };
         (near, (low - eye).abs().max((high - eye).abs()))
     };
-    let (near_x, far_x) = span(region.0, eye.x);
-    let (near_z, far_z) = span(region.1, eye.z);
+    let (near_x, far_x) = span(region.0, eye_x);
+    let (near_z, far_z) = span(region.1, eye_z);
     if near_x.max(near_z) > chunks {
         Reach::Outside
     } else if far_x.max(far_z) <= chunks {
@@ -159,6 +158,13 @@ fn region_reach(region: (i32, i32), eye: Vec3, chunks: Option<u32>) -> Reach {
     } else {
         Reach::Partial
     }
+}
+
+#[cfg(test)]
+fn region_reach(region: (i32, i32), eye: Vec3, chunks: Option<u32>) -> Reach {
+    let eye_x = (eye.x / SECTION_EXTENT).floor() as i64;
+    let eye_z = (eye.z / SECTION_EXTENT).floor() as i64;
+    region_reach_at(region, eye_x, eye_z, chunks)
 }
 
 struct DrawGroup {
@@ -345,15 +351,19 @@ fn section_origin(pos: SectionPos, tint_base: u32) -> [u32; 4] {
     ]
 }
 
-pub fn within_render_distance(pos: SectionPos, eye: Vec3, chunks: Option<u32>) -> bool {
+fn within_render_distance_at(pos: SectionPos, eye_x: i64, eye_z: i64, chunks: Option<u32>) -> bool {
     let Some(chunks) = chunks else {
         return true;
     };
-    let eye_x = (eye.x / SECTION_EXTENT).floor() as i64;
-    let eye_z = (eye.z / SECTION_EXTENT).floor() as i64;
     let dx = (i64::from(pos.x) - eye_x).unsigned_abs();
     let dz = (i64::from(pos.z) - eye_z).unsigned_abs();
     dx.max(dz) <= u64::from(chunks)
+}
+
+pub fn within_render_distance(pos: SectionPos, eye: Vec3, chunks: Option<u32>) -> bool {
+    let eye_x = (eye.x / SECTION_EXTENT).floor() as i64;
+    let eye_z = (eye.z / SECTION_EXTENT).floor() as i64;
+    within_render_distance_at(pos, eye_x, eye_z, chunks)
 }
 
 fn tile_table(atlas: &BlockAtlas, fancy: bool) -> [[f32; 4]; MAX_TILES] {
@@ -1474,6 +1484,9 @@ impl WorldRenderer {
             self.view_turns += 1;
         }
         self.visible.clear();
+        // Camera section coordinates are constant throughout this culling pass.
+        let eye_x = (eye.x / SECTION_EXTENT).floor() as i64;
+        let eye_z = (eye.z / SECTION_EXTENT).floor() as i64;
         let reached = if self.occlusion_enabled
             && !self.eye_in_solid
             && (!self.culling_now || !self.translucent.is_empty())
@@ -1492,7 +1505,7 @@ impl WorldRenderer {
                     continue;
                 };
                 let (lo, hi) = s.tight_box();
-                if !within_render_distance(s.pos, eye, self.render_distance)
+                if !within_render_distance_at(s.pos, eye_x, eye_z, self.render_distance)
                     || !frustum.intersects_aabb(lo - shift, hi - shift)
                     || reached.is_some_and(|r| !r.contains(s.pos))
                 {
@@ -1508,7 +1521,7 @@ impl WorldRenderer {
             return;
         }
         for (&key, region) in &self.regions {
-            let reach = region_reach(key, eye, self.render_distance);
+            let reach = region_reach_at(key, eye_x, eye_z, self.render_distance);
             if reach == Reach::Outside {
                 continue;
             }
@@ -1531,7 +1544,7 @@ impl WorldRenderer {
                     continue;
                 };
                 if reach == Reach::Partial
-                    && !within_render_distance(s.pos, eye, self.render_distance)
+                    && !within_render_distance_at(s.pos, eye_x, eye_z, self.render_distance)
                 {
                     continue;
                 }
@@ -2130,6 +2143,8 @@ mod tests {
             Vec3::new(-130.0, 70.0, 260.0),
             Vec3::new(1000.0, 70.0, -5.0),
         ] {
+            let eye_x = (eye.x / SECTION_EXTENT).floor() as i64;
+            let eye_z = (eye.z / SECTION_EXTENT).floor() as i64;
             for chunks in [Some(0), Some(3), Some(12), Some(64), None] {
                 for rx in -12..12 {
                     for rz in -12..12 {
@@ -2141,7 +2156,9 @@ mod tests {
                                     y: 4,
                                     z: rz * REGION_CHUNKS + dz,
                                 };
-                                within_render_distance(pos, eye, chunks)
+                                let fast = within_render_distance_at(pos, eye_x, eye_z, chunks);
+                                assert_eq!(fast, within_render_distance(pos, eye, chunks));
+                                fast
                             })
                             .collect();
                         let expected = if inside.iter().all(|i| *i) {
@@ -2151,6 +2168,7 @@ mod tests {
                         } else {
                             Reach::Outside
                         };
+                        assert_eq!(region_reach_at((rx, rz), eye_x, eye_z, chunks), expected);
                         assert_eq!(region_reach((rx, rz), eye, chunks), expected);
                     }
                 }

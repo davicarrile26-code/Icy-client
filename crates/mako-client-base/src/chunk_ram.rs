@@ -24,7 +24,7 @@ struct Entry {
 #[derive(Default)]
 pub struct RamStore {
     entries: FxHashMap<(i32, i32), Entry>,
-    order: BTreeMap<u64, (i32, i32)>,
+    order: BTreeMap<(u64, (i32, i32)), ()>,
     bytes: usize,
     cap: usize,
     hits: u64,
@@ -48,7 +48,7 @@ impl RamStore {
             self.remove(pos);
         }
         self.bytes += data.len();
-        self.order.insert(seq, pos);
+        self.order.insert((seq, pos), ());
         self.entries.insert(pos, Entry { seq, data });
         self.trim();
     }
@@ -73,14 +73,14 @@ impl RamStore {
 
     fn remove(&mut self, pos: (i32, i32)) -> Option<Box<[u8]>> {
         let entry = self.entries.remove(&pos)?;
-        self.order.remove(&entry.seq);
+        self.order.remove(&(entry.seq, pos));
         self.bytes -= entry.data.len();
         Some(entry.data)
     }
 
     fn trim(&mut self) {
         while self.bytes > self.cap {
-            let Some((_, pos)) = self.order.pop_first() else {
+            let Some(((_, pos), ())) = self.order.pop_first() else {
                 break;
             };
             if let Some(entry) = self.entries.remove(&pos) {
@@ -99,15 +99,19 @@ pub fn cap_bytes(setting_mib: u32, total_memory: Option<u64>) -> usize {
 }
 
 pub fn pack(column: &Column) -> Box<[u8]> {
+    let non_empty = column
+        .sections
+        .iter()
+        .filter(|section| section.as_ref().is_some_and(|section| !section.is_empty()))
+        .count();
     let mut mask = 0u16;
-    let mut raw = Vec::new();
+    let mut raw = Vec::with_capacity(2 + non_empty * SECTION_BYTES);
     raw.extend_from_slice(&mask.to_le_bytes());
     for (y, section) in column.sections.iter().enumerate() {
         let Some(section) = section.as_ref().filter(|section| !section.is_empty()) else {
             continue;
         };
         mask |= 1 << y;
-        raw.reserve(SECTION_BYTES);
         for state in section.blocks() {
             raw.extend_from_slice(&state.0.to_le_bytes());
         }
@@ -193,6 +197,18 @@ mod tests {
                 misses: 2
             }
         );
+    }
+
+    #[test]
+    fn equal_sequences_at_different_positions_keep_separate_eviction_entries() {
+        let mut store = RamStore::default();
+        store.set_cap(6);
+        store.put((0, 0), 1, vec![0; 5].into());
+        store.put((1, 0), 1, vec![1; 5].into());
+        assert_eq!(store.stats().columns, 1);
+        assert_eq!(store.stats().bytes, 5);
+        assert!(store.take((0, 0), 1).is_none());
+        assert!(store.take((1, 0), 1).is_some());
     }
 
     #[test]

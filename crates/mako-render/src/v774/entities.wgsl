@@ -29,6 +29,16 @@ struct VertexOut {
     @location(3) hurt: vec4<f32>,
 };
 
+/// Fragment inputs deliberately omit the vertex position builtin. OpenGL maps that
+/// builtin to gl_FragCoord; passing it through a shared struct made older AMD GLSL
+/// drivers treat it as a user varying and reject the generated shader.
+struct FragmentIn {
+    @location(0) uv: vec2<f32>,
+    @location(1) color: vec4<f32>,
+    @location(2) rel: vec3<f32>,
+    @location(3) hurt: vec4<f32>,
+};
+
 const HURT_MIX: f32 = 0.3;
 // How far a flashing TNT is mixed toward white (`primed::FLASH_MIX`).
 const FLASH_MIX: f32 = 0.755;
@@ -56,7 +66,7 @@ fn vs_main(v: VertexIn) -> VertexOut {
 }
 
 @fragment
-fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
+fn fs_main(v: FragmentIn) -> @location(0) vec4<f32> {
     let texel = textureSample(sheet, sheet_sampler, v.uv);
     // An alpha of 2 marks a solid layer (a cape): its clear texels are drawn too.
     // An alpha past 3 is 4 more than that of a see-through layer, which is drawn however faint.
@@ -82,19 +92,7 @@ fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
 
 // The hull mask: depth only, so nothing is discarded and the colour is not written.
 @fragment
-fn fs_mask(v: VertexOut) -> @location(0) vec4<f32> {
+fn fs_mask(v: FragmentIn) -> @location(0) vec4<f32> {
     return vec4<f32>(0.0);
 }
 
-// The enchantment glint: v.uv holds glint tiles (turned and moved on the CPU), v.color.xy the
-// sheet position of the glint texture and v.color.z the Glint Strength option. The product of the
-// texel with itself is added onto what is behind it.
-const GLINT_TILE: vec2<f32> = vec2<f32>(64.0 / 2048.0, 64.0 / 3072.0);
-
-@fragment
-fn fs_glint(v: VertexOut) -> @location(0) vec4<f32> {
-    let texel = textureSampleLevel(sheet, sheet_sampler, v.color.xy + fract(v.uv) * GLINT_TILE, 0.0);
-    let c = texel.rgb * v.color.z;
-    let f = fog_factor(length(v.rel));
-    return vec4<f32>(c * c * (1.0 - f), 1.0);
-}

@@ -41,6 +41,7 @@ const MAX_RESPONSE_BYTES: u64 = 256 * 1024;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Endpoints {
     pub microsoft: String,
+    pub microsoft_legacy: String,
     pub xbox_user: String,
     pub xsts: String,
     pub minecraft: String,
@@ -54,6 +55,7 @@ impl Default for Endpoints {
     fn default() -> Self {
         Self {
             microsoft: "https://login.microsoftonline.com/consumers/oauth2/v2.0".into(),
+            microsoft_legacy: "https://login.live.com".into(),
             xbox_user: "https://user.auth.xboxlive.com/user/authenticate".into(),
             xsts: "https://xsts.auth.xboxlive.com/xsts/authorize".into(),
             minecraft: "https://api.minecraftservices.com".into(),
@@ -69,6 +71,7 @@ impl Endpoints {
     pub fn local(base: &str) -> Self {
         Self {
             microsoft: format!("{base}/oauth2/v2.0"),
+            microsoft_legacy: base.to_string(),
             xbox_user: format!("{base}/user/authenticate"),
             xsts: format!("{base}/xsts/authorize"),
             minecraft: base.to_string(),
@@ -102,7 +105,7 @@ impl Auth {
             .timeout(TIMEOUT)
             .connect_timeout(CONNECT_TIMEOUT)
             .redirect(reqwest::redirect::Policy::none())
-            .user_agent(concat!("MakoClient/", env!("MAKO_RELEASE_VERSION")))
+            .user_agent(concat!("IcyClient/", env!("MAKO_RELEASE_VERSION")))
             .build()
             .map_err(|_| AuthError::Setup)?;
         Ok(Self { http, endpoints })

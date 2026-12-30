@@ -20,7 +20,7 @@ fn clean_nick(text: &str) -> String {
 }
 
 pub const MAX_CONFIG_BYTES: u64 = 256 * 1024;
-pub const DEFAULT_ACCENT: u32 = 0x27a9e1;
+pub const DEFAULT_ACCENT: u32 = 0xf0442e;
 const VERSION: u64 = 1;
 /// Element ids of Peakstone mods in the HUD editor start with this, followed by the mod id.
 pub const PEAKSTONE_PREFIX: &str = "peakstone:";
@@ -168,11 +168,11 @@ pub enum MenuTheme {
 }
 
 impl MenuTheme {
-    pub const ALL: [Self; 4] = [Self::Default, Self::Sakura, Self::Autumn, Self::Winter];
+    pub const ALL: [Self; 4] = [Self::Default, Self::Autumn, Self::Sakura, Self::Winter];
 
     pub const fn name(self) -> &'static str {
         match self {
-            Self::Default => "Default",
+            Self::Default => "Ender",
             Self::Sakura => "Sakura",
             Self::Autumn => "Autumn",
             Self::Winter => "Winter",
@@ -181,7 +181,7 @@ impl MenuTheme {
 
     pub const fn wallpaper(self) -> &'static str {
         match self {
-            Self::Default => "graphite",
+            Self::Default => "ender",
             Self::Sakura => "sakura",
             Self::Autumn => "autumn",
             Self::Winter => "winter",
@@ -208,9 +208,9 @@ impl ButtonStyle {
 }
 
 pub const WALLPAPERS: [(&str, &str); 4] = [
-    ("graphite", "Graphite"),
-    ("sakura", "Sakura"),
+    ("ender", "Ender"),
     ("autumn", "Autumn"),
+    ("sakura", "Sakura"),
     ("winter", "Winter"),
 ];
 
@@ -258,6 +258,8 @@ impl Wallpaper {
             "theme" => Some(Self::Theme),
             "none" => Some(Self::Off),
             "panorama" => Some(Self::Panorama),
+            // Keep old Mako configurations working after replacing Graphite with Ender.
+            "graphite" => Some(Self::Picture(0)),
             _ => WALLPAPERS
                 .iter()
                 .position(|(k, _)| *k == key)
@@ -516,7 +518,13 @@ impl ModConfig {
             .and_then(Value::as_str)
             .and_then(parse_color)
         {
-            config.accent = accent >> 8;
+            let accent = accent >> 8;
+            // Migrate the old built-in cyan accent to Fired red, but keep custom player colours.
+            config.accent = if accent == 0x27a9e1 {
+                DEFAULT_ACCENT
+            } else {
+                accent
+            };
         }
         if let Some(opacity) = root.get("panel_opacity").and_then(Value::as_f64) {
             let opacity = opacity as f32;
@@ -1083,17 +1091,16 @@ mod tests {
 
     #[test]
     fn wallpapers_follow_the_theme_and_map_to_indices() {
-        assert_eq!(
-            Wallpaper::Theme.picture(MenuTheme::Default),
-            Some("graphite")
-        );
+        assert_eq!(Wallpaper::Theme.picture(MenuTheme::Default), Some("ender"));
         assert_eq!(Wallpaper::Theme.picture(MenuTheme::Sakura), Some("sakura"));
         assert_eq!(Wallpaper::Theme.picture(MenuTheme::Autumn), Some("autumn"));
         assert_eq!(Wallpaper::Theme.picture(MenuTheme::Winter), Some("winter"));
         assert_eq!(Wallpaper::Off.picture(MenuTheme::Sakura), None);
-        let graphite = Wallpaper::from_key("graphite").unwrap();
-        assert_eq!(graphite.picture(MenuTheme::Sakura), Some("graphite"));
-        assert_eq!(graphite.label(), "Graphite");
+        let ender = Wallpaper::from_key("ender").unwrap();
+        assert_eq!(ender.picture(MenuTheme::Sakura), Some("ender"));
+        assert_eq!(ender.label(), "Ender");
+        let legacy_graphite = Wallpaper::from_key("graphite").unwrap();
+        assert_eq!(legacy_graphite.label(), "Ender");
         assert_eq!(
             Wallpaper::from_index(Wallpaper::COUNT - 1),
             Wallpaper::Picture(3)

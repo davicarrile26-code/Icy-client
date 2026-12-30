@@ -259,6 +259,7 @@ mod tests {
             name: "Notch".into(),
             uuid: UUID.into(),
             access_token: Secret::new("MC-TOKEN".into()),
+            offline: false,
         }
     }
 

@@ -1,6 +1,10 @@
+use std::f32::consts::PI;
+
 use mako_render::{Color, Ui, Weight, rgb};
 
 const WHITE: u32 = 0xeef4fa;
+const BLUE: u32 = 0x0878f9;
+const LIGHT_BLUE: u32 = 0x5aa2ff;
 pub const MARK_ASPECT: f32 = 1.0;
 const MARK_HEIGHT: f32 = 1.0;
 const GAP: f32 = 0.5;
@@ -26,24 +30,12 @@ impl Colors {
 impl Default for Colors {
     fn default() -> Self {
         Self {
-            body: rgb(0xf04432),
-            shade: rgb(WHITE),
-            word: rgb(WHITE),
+            body: rgb(WHITE),
+            shade: rgb(BLUE),
+            word: rgb(LIGHT_BLUE),
         }
     }
 }
-
-const BODY: &[(f32, f32)] = &[
-    (0.12, 0.0), (0.88, 0.0), (0.95, 0.03), (0.98, 0.10),
-    (1.0, 0.18), (1.0, 0.82), (0.98, 0.90), (0.95, 0.97),
-    (0.88, 1.0), (0.12, 1.0), (0.05, 0.97), (0.02, 0.90),
-    (0.0, 0.82), (0.0, 0.18), (0.02, 0.10), (0.05, 0.03),
-];
-const SHADE: &[(f32, f32)] = &[
-    (0.29, 0.18), (0.77, 0.18), (0.77, 0.34), (0.47, 0.34),
-    (0.47, 0.44), (0.70, 0.44), (0.70, 0.59), (0.47, 0.59),
-    (0.47, 0.82), (0.29, 0.82),
-];
 
 pub fn mark_lockup_height(size: f32) -> f32 {
     (size * MARK_HEIGHT).max(size * mako_render::ui::LINE_HEIGHT)
@@ -90,7 +82,7 @@ fn wordmark(ui: &mut Ui, at: Option<(f32, f32)>, size: f32, colors: Colors, seco
     let space = ui.text_width(" ", size, Weight::Brand);
     let mut buf = [0u8; 4];
     let mut width = 0.0;
-    for (index, (word, color)) in [("FIRED", colors.body), (second, colors.word)]
+    for (index, (word, color)) in [("ICY", colors.body), (second, colors.word)]
         .into_iter()
         .enumerate()
     {
@@ -111,50 +103,51 @@ fn wordmark(ui: &mut Ui, at: Option<(f32, f32)>, size: f32, colors: Colors, seco
     width
 }
 
+/// Draws the Icy Client snowflake mark used by the launcher icon.
 pub fn mark(ui: &mut Ui, (x, y): (f32, f32), height: f32, colors: Colors) -> f32 {
+    if height <= 0.0 {
+        return 0.0;
+    }
+
     let scale = ui.scale().max(1.0);
     let step = 1.0 / scale;
+    let x = (x * scale).round() / scale;
     let y = (y * scale).round() / scale;
-    for (shape, color) in [(BODY, colors.body), (SHADE, colors.shade)] {
-        fill(ui, shape, (x, y), height, step, color);
-    }
-    height * MARK_ASPECT
-}
 
-fn fill(
-    ui: &mut Ui,
-    shape: &[(f32, f32)],
-    (x, y): (f32, f32),
-    height: f32,
-    step: f32,
-    color: Color,
-) {
-    let rows = (height / step).ceil() as usize;
-    let mut crossings = [0.0f32; 32];
-    for row in 0..rows {
-        let top = row as f32 * step;
-        let level = (top + step / 2.0) / height;
-        let mut count = 0;
-        for (i, &(ax, ay)) in shape.iter().enumerate() {
-            let (bx, by) = shape[(i + 1) % shape.len()];
-            if (ay <= level) != (by <= level) && count < crossings.len() {
-                crossings[count] = ax + (level - ay) / (by - ay) * (bx - ax);
-                count += 1;
-            }
-        }
-        let hits = &mut crossings[..count];
-        hits.sort_by(f32::total_cmp);
-        for &[left, right] in hits.as_chunks::<2>().0 {
-            ui.rect(
-                x + left * height,
-                y + top,
-                (right - left) * height,
-                step,
-                color,
-                0.0,
+    // The blue rounded tile and white six-armed snowflake match the Icy app mark.
+    ui.rect(x, y, height, height, colors.shade, height * 0.2);
+
+    let center = (x + height * 0.5, y + height * 0.5);
+    let radius = height * 0.39;
+    let line = (height * 0.085).max(step);
+    let branch_start = height * 0.235;
+    let branch_end = height * 0.365;
+    let branch_angle = 0.72;
+
+    for arm in 0..6 {
+        let angle = arm as f32 * PI / 3.0;
+        let direction = (angle.cos(), angle.sin());
+        let endpoint = (
+            center.0 + direction.0 * radius,
+            center.1 + direction.1 * radius,
+        );
+        ui.line(center, endpoint, line, colors.body);
+
+        let base = (
+            center.0 + direction.0 * branch_start,
+            center.1 + direction.1 * branch_start,
+        );
+        for side in [-1.0_f32, 1.0] {
+            let branch = angle + side * branch_angle;
+            let tip = (
+                center.0 + branch_end * branch.cos(),
+                center.1 + branch_end * branch.sin(),
             );
+            ui.line(base, tip, line, colors.body);
         }
     }
+
+    height * MARK_ASPECT
 }
 
 #[cfg(test)]
@@ -174,14 +167,8 @@ mod tests {
     }
 
     #[test]
-    fn mark_shapes_are_closed_and_inside_the_box() {
-        for shape in [BODY, SHADE] {
-            assert!(shape.len() >= 3);
-            assert!(
-                shape
-                    .iter()
-                    .all(|&(x, y)| (0.0..=MARK_ASPECT).contains(&x) && (0.0..=1.0).contains(&y))
-            );
-        }
+    fn icy_mark_uses_a_square_aspect_ratio() {
+        assert_eq!(MARK_ASPECT, 1.0);
+        assert_eq!(MARK_HEIGHT, 1.0);
     }
 }

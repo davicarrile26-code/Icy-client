@@ -44,7 +44,7 @@ class Packaging(unittest.TestCase):
         v3 = self.fake('client-v3.exe', b'MZ client v3')
         run('windows', '--launcher', launcher, '--client', client, '--client-v3', v3, '--arch', 'x64',
             '--out', self.dir / 'out')
-        name = f'MakoClient-{VERSION}-windows-x64'
+        name = f'IcyClient-{VERSION}-windows-x64'
         setup = self.dir / 'out' / f'{name}-setup.exe'
         self.assertGreater(setup.stat().st_size, 10_000)
         with zipfile.ZipFile(self.dir / 'out' / f'{name}.zip') as archive:
@@ -72,7 +72,7 @@ class Packaging(unittest.TestCase):
         tool.chmod(0o755)
         run('linux', '--launcher', launcher, '--client', client, '--arch', 'x86_64', '--appimagetool', tool,
             '--out', self.dir / 'out')
-        image = self.dir / 'out' / f'MakoClient-{VERSION}-linux-x86_64.AppImage'
+        image = self.dir / 'out' / f'IcyClient-{VERSION}-linux-x86_64.AppImage'
         self.assertTrue(image.is_file())
         self.assertTrue(image.stat().st_mode & stat.S_IXUSR)
         lines = log.read_text().splitlines()
@@ -91,10 +91,10 @@ class Packaging(unittest.TestCase):
         tool.chmod(0o755)
         run('linux', '--launcher', launcher, '--client', client, '--arch', 'x86_64', '--appimagetool', tool,
             '--dev', '--out', self.dir / 'out')
-        self.assertTrue((self.dir / 'out' / f'MakoClient-Dev-{VERSION}-linux-x86_64.AppImage').is_file())
-        self.assertFalse((self.dir / 'out' / f'MakoClient-{VERSION}-linux-x86_64.AppImage').exists())
+        self.assertTrue((self.dir / 'out' / f'IcyClient-Dev-{VERSION}-linux-x86_64.AppImage').is_file())
+        self.assertFalse((self.dir / 'out' / f'IcyClient-{VERSION}-linux-x86_64.AppImage').exists())
         lines = copy.read_text().splitlines()
-        self.assertIn('Name=Mako Launcher Dev', lines)
+        self.assertIn('Name=Icy Client Dev', lines)
         self.assertIn('Exec=mako-launcher', lines)
 
     def test_dev_refuses_release(self):
@@ -112,7 +112,7 @@ class Packaging(unittest.TestCase):
         client = self.fake('client.exe', b'MZ client')
         run('windows', '--launcher', launcher, '--client', client, '--arch', 'x64', '--dev',
             '--out', self.dir / 'out')
-        name = f'MakoClient-Dev-{VERSION}-windows-x64'
+        name = f'IcyClient-Dev-{VERSION}-windows-x64'
         self.assertGreater((self.dir / 'out' / f'{name}-setup.exe').stat().st_size, 10_000)
         self.assertTrue((self.dir / 'out' / f'{name}.zip').is_file())
 
@@ -146,7 +146,7 @@ class Packaging(unittest.TestCase):
                        'Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${PRODUCT}',
                        'WriteUninstaller "$INSTDIR\\uninstall.exe"', '"/P"', '"/UPDATE"', '"/R"', '"/ARGS"'):
             self.assertIn(needle, script)
-        self.assertRegex(script, re.compile(r'!define PRODUCT "Mako Launcher"'))
+        self.assertRegex(script, re.compile(r'!define PRODUCT "Icy Client"'))
 
 
 if __name__ == '__main__':

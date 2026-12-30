@@ -8,20 +8,22 @@ use std::time::{Duration, Instant};
 use base64::Engine;
 use mako_auth::channel::{AccountInfo, AddProgress};
 use mako_auth::{Account, Auth, AuthError, Endpoints, GameSession};
+use md5::{Digest, Md5};
 use serde::Serialize;
 
 use crate::beta::{self, Beta};
 use crate::keychain::TokenStore;
 use crate::roster::Roster;
 
-pub const DEFAULT_CLIENT_ID: &str = "da60a994-91b6-429f-b875-ae0dbd7a5baa";
+pub const DEFAULT_CLIENT_ID: &str = "00000000402b5328";
 const REFRESH_MARGIN: Duration = Duration::from_secs(60 * 60);
 const OWNER_FRESH: Duration = Duration::from_secs(15 * 60);
 const WARM_AFTER: Duration = Duration::from_secs(3 * 60);
 const MAX_SKIN_BYTES: u64 = 256 * 1024;
 const NO_SIGN_IN: &str =
     "This build of the launcher has no Microsoft sign-in, so it cannot start the game.";
-const BETA_REQUIRED: &str = "Mako is not open for your account right now. Check again later.";
+const BETA_REQUIRED: &str =
+    "Icy Client beta access is not available for this account right now. Try again later.";
 const BETA_CHECKING: &str = "Checking your beta access. Try again in a moment.";
 const KEYCHAIN_REMOVE: &str = "The saved sign-in could not be removed from the system keychain.";
 const NOT_LISTED: &str = "That account is not in the list.";
@@ -31,6 +33,9 @@ const SIGN_IN_TO_PLAY: &str =
     "Sign in with a Microsoft account that owns Minecraft: Java Edition to play.";
 
 fn valid_client_id(id: &str) -> bool {
+    if id.eq_ignore_ascii_case(DEFAULT_CLIENT_ID) {
+        return true;
+    }
     let groups: Vec<&str> = id.split('-').collect();
     groups.len() == 5
         && groups
@@ -171,6 +176,9 @@ fn open_microsoft(url: &str) -> Result<(), AuthError> {
             Some("login.microsoftonline.com"),
             "/consumers/oauth2/v2.0/authorize"
         ) | (
+            Some("login.live.com"),
+            "/oauth20_authorize.srf" | "/oauth20_remoteconnect.srf"
+        ) | (
             Some("www.microsoft.com" | "microsoft.com"),
             "/link" | "/devicelogin"
         ) | (Some("aka.ms"), "/devicelogin")
@@ -294,6 +302,9 @@ impl Accounts {
     }
 
     pub fn launch_session(&self) -> Result<Option<GameSession>, String> {
+        if let Some(session) = self.offline_session() {
+            return Ok(Some(session));
+        }
         if self.dev_build
             && !self
                 .with(|inner| matches!(inner.phase, Phase::SignedIn { .. }))
@@ -310,6 +321,50 @@ impl Accounts {
             }
         }
         self.session_for_launch().map(Some)
+    }
+
+    fn offline_session(&self) -> Option<GameSession> {
+        let entry = self
+            .with(|inner| inner.roster.active_entry().cloned())
+            .flatten()?;
+        entry
+            .offline
+            .then(|| GameSession::offline(entry.name, entry.uuid))
+    }
+
+    pub fn add_offline(self: &Arc<Self>, name: &str) -> Result<(), String> {
+        let name = name.trim();
+        if !mako_protocol::play::players::valid_player_name(name) {
+            return Err(
+                "Use a valid Minecraft nickname (3–16 letters, numbers or underscores).".into(),
+            );
+        }
+        let mut digest = Md5::digest(format!("OfflinePlayer:{name}").as_bytes());
+        digest[6] = (digest[6] & 0x0f) | 0x30;
+        digest[8] = (digest[8] & 0x3f) | 0x80;
+        let uuid = digest
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>();
+        let added = self
+            .with(|inner| inner.roster.add_offline(&uuid, name))
+            .unwrap_or(false);
+        if !added {
+            return Err("The account list is full or the nickname is invalid.".into());
+        }
+        self.beta.forget();
+        self.next_attempt(Phase::SignedIn {
+            name: name.to_owned(),
+            uuid,
+            head: None,
+        });
+        self.with(|inner| {
+            inner.account = None;
+            inner.verified = None;
+            inner.warning = None;
+        });
+        self.persist_roster();
+        Ok(())
     }
 
     fn auth(&self) -> Result<Auth, AuthError> {
@@ -452,10 +507,11 @@ impl Accounts {
 
     pub fn sign_in(
         self: &Arc<Self>,
-        via_link: bool,
         returned: impl FnOnce() + Send + 'static,
     ) -> Result<(), String> {
-        self.sign_in_with(via_link, open_microsoft, returned)
+        // Always use Microsoft's device-code flow. It does not send a redirect_uri, so it
+        // works with the public Minecraft Launcher client ID without a per-install callback.
+        self.sign_in_with(true, open_microsoft, returned)
     }
 
     fn sign_in_with(
@@ -484,7 +540,7 @@ impl Accounts {
                     ) {
                         return Err(AuthError::Cancelled);
                     }
-                    let _ = open(&code.verification_uri);
+                    open(&code.verification_uri)?;
                     auth.wait_for_device_code(&client_id, &code, &cancelled)?
                 } else {
                     let sign_in = auth.start_browser_sign_in(&client_id)?;
@@ -610,7 +666,7 @@ impl Accounts {
     }
 
     pub fn session_for_game(&self, uuid: &str) -> Result<GameSession, String> {
-        if self.client_id.is_none() {
+        if self.client_id.is_none() && self.offline_session().is_none() {
             return Err(NO_SIGN_IN.into());
         }
         if self.active_id().as_deref() != Some(uuid) {
@@ -632,7 +688,7 @@ impl Accounts {
             self.next_attempt(Phase::SignedOut);
         }
         let session = self.session_for_launch()?;
-        if !self.dev_build {
+        if !self.dev_build && !session.is_offline() {
             self.wait_for_beta()?;
         }
         Ok(session)
@@ -653,6 +709,20 @@ impl Accounts {
     }
 
     pub fn restore(self: &Arc<Self>) {
+        if let Some(session) = self.offline_session() {
+            self.beta.forget();
+            self.next_attempt(Phase::SignedIn {
+                name: session.name,
+                uuid: session.uuid,
+                head: None,
+            });
+            self.with(|inner| {
+                inner.account = None;
+                inner.verified = None;
+                inner.warning = None;
+            });
+            return;
+        }
         let Some(client_id) = self.client_id.clone() else {
             return;
         };
@@ -701,6 +771,9 @@ impl Accounts {
     }
 
     fn session_for_launch(&self) -> Result<GameSession, String> {
+        if let Some(session) = self.offline_session() {
+            return Ok(session);
+        }
         self.verified_session(true, OWNER_FRESH)
     }
 
@@ -814,8 +887,8 @@ impl crate::link::Provider for Arc<Accounts> {
         self.session_for_game(uuid)
     }
 
-    fn add_account(&self, code: bool) -> Result<(), String> {
-        self.sign_in(code, || {})
+    fn add_account(&self, _code: bool) -> Result<(), String> {
+        self.sign_in(|| {})
     }
 
     fn add_progress(&self) -> Result<AddProgress, String> {
@@ -869,6 +942,31 @@ mod tests {
             Some(DEFAULT_CLIENT_ID)
         );
         assert_eq!(client_id(None, Some("x")), None);
+    }
+
+    #[test]
+    fn offline_profile_can_launch_without_microsoft_or_beta_access() {
+        let accounts = Arc::new(Accounts::new(
+            None,
+            false,
+            Endpoints::default(),
+            TokenStore::new(Box::new(MemoryItems::default())),
+            None,
+            None,
+            None,
+        ));
+
+        assert!(accounts.add_offline("bad nickname").is_err());
+        accounts.add_offline("  IcyPlayer  ").unwrap();
+
+        let session = accounts.launch_session().unwrap().unwrap();
+        assert!(session.is_offline());
+        assert_eq!(session.name, "IcyPlayer");
+        assert_eq!(session.access_token.expose(), "offline");
+        assert!(matches!(
+            accounts.view().phase,
+            Phase::SignedIn { ref name, .. } if name == "IcyPlayer"
+        ));
     }
 
     #[test]
@@ -1022,14 +1120,14 @@ mod tests {
                 }
                 let mut body = vec![0; length];
                 reader.read_exact(&mut body).unwrap();
-                if path == "/oauth2/v2.0/token" {
+                if path == "/oauth20_token.srf" {
                     refreshed.fetch_add(1, Ordering::SeqCst);
                 }
                 let reply = match path.as_str() {
                     "/oauth2/v2.0/devicecode" => {
                         json!({"device_code": "D", "user_code": "ABCD", "verification_uri": "https://www.microsoft.com/link", "expires_in": 60, "interval": 0})
                     }
-                    "/oauth2/v2.0/token" => {
+                    "/oauth2/v2.0/token" | "/oauth20_token.srf" => {
                         json!({"access_token": "MS", "refresh_token": format!("R{}", body.len())})
                     }
                     "/user/authenticate" | "/xsts/authorize" => {
@@ -1331,7 +1429,7 @@ mod tests {
 
         let none = self::accounts(&mock, &items, None);
         assert!(!none.view().available);
-        assert_eq!(none.sign_in(false, || {}), Err(NO_SIGN_IN.to_string()));
+        assert_eq!(none.sign_in(|| {}), Err(NO_SIGN_IN.to_string()));
         assert_eq!(none.session_for_launch(), Err(NO_SIGN_IN.to_string()));
     }
 
@@ -1635,7 +1733,7 @@ mod tests {
                 jeb |= String::from_utf8_lossy(&body).contains("JEB");
                 let tag = if jeb { "JEB" } else { "NOTCH" };
                 let reply = match path.as_str() {
-                    "/oauth2/v2.0/token" => {
+                    "/oauth2/v2.0/token" | "/oauth20_token.srf" => {
                         json!({"access_token": format!("MS{tag}"), "refresh_token": format!("R{tag}")})
                     }
                     "/user/authenticate" | "/xsts/authorize" => {

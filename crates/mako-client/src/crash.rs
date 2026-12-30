@@ -105,17 +105,17 @@ fn capture(dir: &Path, message: &str, location: &str) {
     };
     match write(dir, &name, &report) {
         Ok(()) => eprintln!(
-            "Mako Client crashed. The report is saved in {}",
+            "Icy Client crashed. The report is saved in {}",
             dir.join(&name).display()
         ),
-        Err(error) => eprintln!("Mako Client crashed. Could not save the report: {error}"),
+        Err(error) => eprintln!("Icy Client crashed. Could not save the report: {error}"),
     }
     crate::telemetry::record_panic(&message, &location, report.thread, &backtrace);
 }
 
 pub fn render(report: &Report<'_>) -> String {
     let mut text = String::new();
-    let _ = writeln!(text, "---- Mako Client crash report ----");
+    let _ = writeln!(text, "---- Icy Client crash report ----");
     let _ = writeln!(text, "Time: {}", report.time);
     let _ = writeln!(text, "Client version: {}", env!("MAKO_RELEASE_VERSION"));
     let _ = writeln!(text, "Git commit: {}", env!("MAKO_GIT_COMMIT"));
@@ -189,7 +189,7 @@ mod tests {
     fn the_report_has_the_expected_fields_and_no_environment() {
         let text = render(&sample());
         for needle in [
-            "Mako Client crash report",
+            "Icy Client crash report",
             "Time: 2026-11-14 10:00:00",
             "Client version: ",
             "Git commit: ",

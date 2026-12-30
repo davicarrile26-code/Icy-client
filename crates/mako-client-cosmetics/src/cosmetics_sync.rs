@@ -20,14 +20,15 @@ const TOKEN_REUSE: Duration = Duration::from_secs(50 * 60);
 const MAX_BATCHES_PER_SCAN: usize = 2;
 const MAX_KNOWN: usize = 4096;
 const NO_SESSION: &str = "Sign in with your Minecraft account to claim a code.";
-const NO_SERVER: &str = "The Mako server did not answer. Try again later.";
+const NO_SERVER: &str = "The cosmetics server did not answer. Try again later.";
 const OWNED_EVERY: Duration = Duration::from_secs(5 * 60);
 const DAILY_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 const PLAY_REPORT_EVERY: Duration = Duration::from_secs(10 * 60);
 const PLAY_STEP_MAX: Duration = Duration::from_secs(2);
 const FLUSH_WAIT: Duration = Duration::from_secs(3);
-const NO_BUY: &str = "The Mako server cannot be reached. You were not charged.";
-const UNSURE_BUY: &str = "No answer from the Mako server. Check your coins before you try again.";
+const NO_BUY: &str = "The cosmetics server cannot be reached. You were not charged.";
+const UNSURE_BUY: &str =
+    "No answer from the cosmetics server. Check your coins before you try again.";
 const NO_BUY_SESSION: &str = "Sign in with your Minecraft account to use the Store.";
 
 use crate::owner_badge::next_badge_generation;
@@ -829,7 +830,7 @@ mod tests {
                 "mako_beta".into(),
                 "future".into()
             ]))),
-            Claim::Done("Claimed: Beta access, Mako Beta.".into())
+            Claim::Done("Claimed: Beta access, Icy Beta.".into())
         );
         assert_eq!(
             claim_text(Ok(Redeem::Granted(vec!["future".into()]))),
@@ -1087,7 +1088,7 @@ mod tests {
                 coins: 20,
                 balance: 20
             })),
-            Claim::Done("Claimed 20 coins and Mako Beta.".into())
+            Claim::Done("Claimed 20 coins and Icy Beta.".into())
         );
     }
 }

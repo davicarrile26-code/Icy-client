@@ -14,7 +14,7 @@ static BACKEND: OnceLock<wgpu::Backend> = OnceLock::new();
 const DX12_NOTICE: [&str; 5] = [
     "The graphics driver stopped",
     "DirectX 12 failed last time,",
-    "so Mako now uses Vulkan.",
+    "so Icy Client now uses Vulkan.",
     "Updating your graphics driver",
     "may fix it.",
 ];
@@ -22,7 +22,7 @@ const DX12_NOTICE: [&str; 5] = [
 const VULKAN_NOTICE: [&str; 5] = [
     "The graphics driver stopped",
     "Vulkan failed last time,",
-    "so Mako now uses DirectX 12.",
+    "so Icy Client now uses DirectX 12.",
     "Updating your graphics driver",
     "may fix it.",
 ];

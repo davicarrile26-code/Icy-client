@@ -112,7 +112,7 @@ impl Model {
                 })
                 .collect(),
             env: env_badge(crate::VERSION, view.dev_build),
-            busy: pending == Pending::SignIn
+            busy: matches!(pending, Pending::SignIn | Pending::Account)
                 || matches!(view.phase, AccountPhase::Starting | AccountPhase::Checking),
             browser: matches!(view.phase, AccountPhase::Browser),
             waiting: matches!(view.phase, AccountPhase::Waiting { .. }),
@@ -182,11 +182,11 @@ pub fn attach(controller: &Arc<Controller>, app: &AppWindow) {
     });
     state.on_sign_in({
         let controller = controller.clone();
-        move || controller.sign_in(false)
+        move || controller.sign_in()
     });
     state.on_sign_in_link({
         let controller = controller.clone();
-        move || controller.sign_in(true)
+        move || controller.sign_in()
     });
     state.on_cancel_sign_in({
         let controller = controller.clone();
@@ -203,6 +203,10 @@ pub fn attach(controller: &Arc<Controller>, app: &AppWindow) {
     state.on_add_account({
         let controller = controller.clone();
         move || controller.add_account()
+    });
+    state.on_add_offline_account({
+        let controller = controller.clone();
+        move |name| controller.add_offline_account(name.to_string())
     });
 }
 
@@ -249,13 +253,13 @@ impl Controller {
         self.in_window(|app| app.global::<AccountState>().set_dialog_open(false));
     }
 
-    pub(super) fn sign_in(self: &Arc<Self>, via_link: bool) {
+    pub(super) fn sign_in(self: &Arc<Self>) {
         let window = Arc::new(Window(self.window.clone()));
         self.work(Pending::SignIn, move |handle| {
             let accounts = crate::launcher::lock(handle)?.accounts_for_change()?;
             // The window comes back to the front when the browser returns, as `bring_to_front` does in Tauri.
             accounts
-                .sign_in(via_link, move || window.show())
+                .sign_in(move || window.show())
                 .map_err(anyhow::Error::msg)?;
             Ok(None)
         });
@@ -294,12 +298,24 @@ impl Controller {
         });
     }
 
-    /// "Add account": starts a browser sign-in and shows the dialog, which keeps the account that is active
-    /// until the new one is signed in.
+    /// "Add account": starts Microsoft's device-code sign-in and shows the dialog, which keeps the
+    /// account that is active until the new one is signed in.
     pub(super) fn add_account(self: &Arc<Self>) {
         self.in_window(|app| app.global::<AccountState>().set_menu_open(false));
-        self.sign_in(false);
+        self.sign_in();
         self.open_dialog();
+    }
+
+    pub(super) fn add_offline_account(self: &Arc<Self>, name: String) {
+        let controller = self.clone();
+        self.work(Pending::Account, move |handle| {
+            let accounts = crate::launcher::lock(handle)?.accounts_for_change()?;
+            accounts.add_offline(&name).map_err(anyhow::Error::msg)?;
+            // Keep the dialog open when the nickname is rejected; close it only after the
+            // offline profile has actually been saved and selected.
+            controller.close_dialog();
+            Ok(Some("Offline account added.".into()))
+        });
     }
 
     /// Runs on every new snapshot. Closes the dialog when a sign-in finishes, and starts the game that was waiting
@@ -341,7 +357,7 @@ impl Controller {
             )
         });
         if idle {
-            self.sign_in(false);
+            self.sign_in();
         }
     }
 }

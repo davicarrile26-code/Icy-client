@@ -236,7 +236,7 @@ impl ModMenu {
     }
 }
 
-const NO_FOLDER: &str = "Mako cannot find a folder for your themes.";
+const NO_FOLDER: &str = "Icy Client cannot find a folder for your themes.";
 
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]

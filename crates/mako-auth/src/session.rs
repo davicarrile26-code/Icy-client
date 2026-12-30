@@ -16,6 +16,8 @@ pub struct GameSession {
     pub name: String,
     pub uuid: String,
     pub access_token: Secret,
+    #[serde(default)]
+    pub offline: bool,
 }
 
 #[derive(Debug, Error)]
@@ -40,7 +42,21 @@ impl GameSession {
             name: account.profile.name.clone(),
             uuid: account.profile.uuid.clone(),
             access_token: account.minecraft_token.clone(),
+            offline: false,
         }
+    }
+
+    pub fn offline(name: String, uuid: String) -> Self {
+        Self {
+            name,
+            uuid,
+            access_token: Secret::new("offline".into()),
+            offline: true,
+        }
+    }
+
+    pub fn is_offline(&self) -> bool {
+        self.offline
     }
 
     pub fn is_valid(&self) -> bool {
@@ -67,6 +83,10 @@ impl GameSession {
 
 impl Auth {
     pub fn join_server(&self, session: &GameSession, server_hash: &str) -> Result<(), AuthError> {
+        // Offline profiles are valid only on servers configured for offline-mode.
+        if session.is_offline() {
+            return Ok(());
+        }
         let body = json!({
             "accessToken": session.access_token.expose(),
             "selectedProfile": session.uuid,
@@ -109,6 +129,7 @@ mod tests {
             name: "Notch".into(),
             uuid: UUID.into(),
             access_token: Secret::new("MC-TOKEN".into()),
+            offline: false,
         }
     }
 

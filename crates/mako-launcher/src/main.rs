@@ -671,11 +671,12 @@ fn sign_in(
     state: State<'_, Mutex<Launcher>>,
     via_link: Option<bool>,
 ) -> CommandResult {
+    let _ = via_link;
     with_launcher(state, |launcher| {
         account_change_allowed(launcher)?;
         launcher
             .accounts
-            .sign_in(via_link.unwrap_or(false), move || bring_to_front(&app))
+            .sign_in(move || bring_to_front(&app))
             .map_err(anyhow::Error::msg)?;
         launcher.snapshot()
     })
@@ -1125,11 +1126,10 @@ fn main() -> Result<()> {
                 let _ = update_events.emit("update-status", view);
             }));
             let updates_enabled = updates.enabled();
+            // Use the vanilla Minecraft
+            // Launcher public OAuth application used by MSMC 5.0.5.
             let accounts = Arc::new(Accounts::new(
-                account::client_id(
-                    option_env!("MAKO_MSA_CLIENT_ID"),
-                    std::env::var("MAKO_MSA_CLIENT_ID").ok().as_deref(),
-                ),
+                account::client_id(None, None),
                 account::DEV_BUILD,
                 mako_auth::Endpoints::default(),
                 keychain::TokenStore::new(Box::new(keychain::SystemKeychain)),
@@ -1175,7 +1175,7 @@ fn main() -> Result<()> {
         })
         .invoke_handler(tauri::generate_handler![get_state, save_preferences, launch_client, join_server, saved_servers, add_server, edit_server, remove_server, ping_server, version_art, mod_catalog, install_mod, add_own_mod, remove_mod, mod_icon, pack_search, install_pack, remove_pack, pack_icon, sign_in, cancel_sign_in, sign_out, switch_account, remove_account, recheck_beta, stop_client, read_client_log, read_crash_report, open_crash_report, check_for_updates, install_update, ensure_game_files, download_version, cancel_download, import_detect, import_preview, import_apply, import_undo, import_hint, import_hint_mark, start_quick_setup, cancel_quick_setup, undo_quick_setup])
         .build(tauri::generate_context!())
-        .context("Could not start Mako launcher.")?
+        .context("Could not start Icy Client.")?
         .run(|app, event| {
             // The window is closed while the game runs (`process::close_until_exit`); stay alive for the game's
             // account requests and to open the window again when it exits. A real quit (`exit(code)`) still ends.

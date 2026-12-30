@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Fired Client
-Comment=Free, open-source Minecraft 1.8.9 PvP client
+Name=Icy Client
+Comment=Icy Client — Minecraft launcher
 Exec=mako-launcher
 Icon=mako-launcher
 Terminal=false

@@ -178,7 +178,7 @@ export global SettingsState {
     callback editor-panel-picked(int);
     /// A gradient over the window colour: on, from, to (`#rrggbb`) and the angle in degrees.
     in property <bool> editor-gradient-on;
-    in-out property <string> editor-gradient-from: "#203a5c";
+    in-out property <string> editor-gradient-from: "#552017";
     in-out property <string> editor-gradient-to: "#07090d";
     in property <int> editor-gradient-angle: 180;
     callback editor-gradient(bool, string, string, int);
@@ -1327,34 +1327,8 @@ export component SettingsPage inherits Rectangle {
                             toggled(on) => { SettingsState.vsync-toggled(on); }
                         }
                         Row {
-                            name: "Optimize for your PC";
-                            tip: "Tests each graphics API (about 30 seconds), keeps the fastest and picks matching settings. You can undo it.";
-
-                            HorizontalLayout {
-                                spacing: 0.75 * Theme.rem;
-                                alignment: end;
-
-                                Text {
-                                    text: QuickSetupState.can-open ? QuickSetupState.summary : QuickSetupState.wait-hint != "" ? QuickSetupState.wait-hint : QuickSetupState.summary;
-                                    color: Theme.muted;
-                                    font-size: 0.8125 * Theme.rem;
-                                    vertical-alignment: center;
-                                }
-                                if QuickSetupState.can-undo: LinkAction {
-                                    label: "Not working?";
-                                    accent: true;
-                                    clicked => { QuickSetupState.not-working(); }
-                                }
-                                DialogButton {
-                                    label: QuickSetupState.summary != "" ? "Run again" : "Optimize";
-                                    enabled: QuickSetupState.can-open;
-                                    clicked => { QuickSetupState.open(); }
-                                }
-                            }
-                        }
-                        Row {
                             name: "Graphics API";
-                            tip: "Automatic picks a safe default. Optimize sets this for you.";
+                            tip: "Choose the graphics API used by the game. Automatic lets Icy select a compatible option; changing this takes effect the next time you start Minecraft.";
 
                             Choice {
                                 options: SettingsState.api-labels;
@@ -1362,6 +1336,7 @@ export component SettingsPage inherits Rectangle {
                                 picked(index) => { SettingsState.api-picked(index); }
                             }
                         }
+
                     }
 
                     if SettingsState.section == 1: Section {
@@ -1413,7 +1388,7 @@ export component SettingsPage inherits Rectangle {
                         }
                         Row {
                             name: "Add a theme";
-                            tip: "Browse for a .makotheme file, type its path or paste a MAKO1. code, then press Enter or Import.";
+                            tip: "Browse for a theme file, type its path or paste a theme code, then press Enter or Import.";
 
                             HorizontalLayout {
                                 spacing: 0.75 * Theme.rem;
@@ -1421,7 +1396,7 @@ export component SettingsPage inherits Rectangle {
 
                                 PathField {
                                     text <=> SettingsState.theme-input;
-                                    hint: "~/theme.makotheme or MAKO1.…";
+                                    hint: "Theme file path or theme code";
                                     label: "Theme file or code";
                                     submitted(text) => { SettingsState.theme-import(text); }
                                 }
@@ -1469,7 +1444,7 @@ export component SettingsPage inherits Rectangle {
                         Row {
                             first: true;
                             name: "Theme Studio";
-                            tip: "Make a theme from a background picture. Add a figure, logo, colours and buttons. Saved as a .makotheme the game can use too.";
+                            tip: "Make a theme from a background picture. Add a figure, logo, colours and buttons. Saved as a theme the game can use too.";
 
                             DialogButton {
                                 label: "Open Theme Studio";
@@ -1536,23 +1511,23 @@ export component SettingsPage inherits Rectangle {
                                 }
                                 DataItem {
                                     term: "Update check";
-                                    detail: "Your update channel, OS, CPU type and launcher version, to updates.makoclient.com, and a download of the changed files. Only with Automatic updates on, or when you press Check for updates.";
+                                    detail: "Your update channel, OS, CPU type and launcher version, to the Icy Client update service, and a download of the changed files. Only with Automatic updates on, or when you press Check for updates.";
                                 }
                                 DataItem {
                                     term: "Crash reports";
-                                    detail: "Version, OS, graphics card, error text and backtrace, to telemetry.makoclient.com. On by default. No name, account or install ID. You can turn them off above.";
+                                    detail: "Version, OS, graphics card, error text and backtrace, to Icy Client diagnostics. On by default. No name, account or install ID. You can turn them off above.";
                                 }
                                 DataItem {
                                     term: "Usage statistics, benchmark results and Quick setup results";
-                                    detail: "Game version, exact OS version, CPU, graphics card, speed settings, FPS, slow frame counts and play time, to telemetry.makoclient.com and bench.makoclient.com. A random install ID goes with usage statistics only. Only if you allow it above.";
+                                    detail: "Game version, exact OS version, CPU, graphics card, speed settings, FPS, slow frame counts and play time, to Icy Client diagnostics and performance services. A random install ID goes with usage statistics only. Only if you allow it above.";
                                 }
                                 DataItem {
                                     term: "Beta access check";
-                                    detail: "Your Minecraft name, to account.makoclient.com, each time you sign in. Your Microsoft and Minecraft tokens never come to us.";
+                                    detail: "Your Minecraft name, to Icy Client account services, each time you sign in. Your Microsoft and Minecraft tokens never come to us.";
                                 }
                                 DataItem {
-                                    term: "Mako cosmetics";
-                                    detail: "While you play signed in: the cape you wear and the UUIDs of players you see, without names, to account.makoclient.com, to show Mako capes. Servers can turn this off.";
+                                    term: "Cosméticos";
+                                    detail: "While you play signed in: the cape you wear and the UUIDs of players you see, without names, to Icy Client account services, to show cosmetic capes. Servers can turn this off.";
                                 }
                                 DataItem {
                                     term: "Microsoft, Xbox and Mojang";
@@ -1587,7 +1562,7 @@ export component SettingsPage inherits Rectangle {
                             }
                         }
                         Row {
-                            name: "Mako Launcher " + SettingsState.launcher-version;
+                            name: "Icy Client " + SettingsState.launcher-version;
 
                             HorizontalLayout {
                                 spacing: 0.75 * Theme.rem;

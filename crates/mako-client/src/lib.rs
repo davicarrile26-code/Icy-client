@@ -229,18 +229,18 @@ fn run_client() -> Result<()> {
     };
     if session.is_none() && OFFLINE_ALLOWED && benchmark.is_none() {
         log::warn!(
-            "No Minecraft account: this development build plays offline as {}. Online servers will refuse to let you in; start the client from Mako Launcher (cargo build --release -p mako-client -p mako-launcher, then ./target/release/mako-launcher) and sign in to play on them.",
-            value("--name").unwrap_or("MakoDev")
+            "No Minecraft account: this development build plays offline as {}. Online servers will refuse to let you in; start the client from Icy Client (cargo build --release -p mako-client -p mako-launcher, then ./target/release/mako-launcher) and sign in to play on them.",
+            value("--name").unwrap_or("IcyDev")
         );
     }
     if session.is_none() && !OFFLINE_ALLOWED && benchmark.is_none() {
         bail!(
-            "Start Mako Client from the launcher and sign in with a Microsoft account that owns Minecraft: Java Edition."
+            "Start Icy Client from the launcher and sign in with a Microsoft account that owns Minecraft: Java Edition."
         );
     }
     let name = session
         .as_ref()
-        .map_or(value("--name").unwrap_or("MakoDev"), |s| s.name.as_str());
+        .map_or(value("--name").unwrap_or("IcyDev"), |s| s.name.as_str());
     let connect = value("--connect")
         .map(|address| Target::parse(address, name))
         .transpose()?
@@ -399,12 +399,12 @@ fn run_client() -> Result<()> {
         || mako_assets::MinecraftDir::locate().is_ok_and(|dir| dir.has_game_files());
     if OFFLINE_ALLOWED && !has_game_files {
         log::warn!(
-            "The Minecraft 1.8.9 files were not found, so blocks show placeholder textures. Run Mako Launcher once (cargo build --release -p mako-client -p mako-launcher, then ./target/release/mako-launcher), sign in and press Play: it downloads them from Mojang."
+            "The Minecraft 1.8.9 files were not found, so blocks show placeholder textures. Run Icy Client once (cargo build --release -p mako-client -p mako-launcher, then ./target/release/mako-launcher), sign in and press Play: it downloads them from Mojang."
         );
     }
     if !OFFLINE_ALLOWED && !has_game_files {
         log::error!(
-            "The Minecraft 1.8.9 files were not found. Open Mako Launcher and press Play, and it downloads them from Mojang."
+            "The Minecraft 1.8.9 files were not found. Open Icy Client and press Play, and it downloads them from Mojang."
         );
         telemetry::startup_failed("the Minecraft 1.8.9 files were not found");
         std::process::exit(mako_assets::MISSING_FILES_EXIT_CODE);

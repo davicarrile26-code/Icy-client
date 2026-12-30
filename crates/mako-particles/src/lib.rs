@@ -302,9 +302,9 @@ impl ParticleSystem {
                 self.requests.push(request);
             }
             if alive {
-                let p = self.items[i];
-                if firework::trails(&p) {
-                    self.spawned.push(firework::trail_spark(&p, &mut self.rng));
+                if firework::trails(&self.items[i]) {
+                    let spark = firework::trail_spark(&self.items[i], &mut self.rng);
+                    self.spawned.push(spark);
                 }
                 if let Some(light) = light {
                     let p = &mut self.items[i];

@@ -2,7 +2,7 @@ use mako_world::blocks::{RenderKind, RenderTables, StateRender, render_tables, t
 use mako_world::flow;
 use mako_world::light::{MAX_LIGHT, light_tables};
 use mako_world::model_state;
-use mako_world::{BlockState, ColumnPos, SECTION_SIZE, Section, SectionPos, World};
+use mako_world::{BlockState, Column, ColumnPos, SECTION_SIZE, Section, SectionPos, World};
 use rayon::prelude::*;
 
 use crate::biome_colors::{self, BiomeColors, ColumnNoise, Kind};
@@ -534,13 +534,16 @@ pub struct SectionSnapshot {
     /// Light of the border cells that lie in sections that were never sent, when a block
     /// above them shades them (see `World::absent_section_sky`).
     shaded: Option<Box<[u8; PAD_VOLUME]>>,
-    biomes: Box<[u8; BIOME_PAD * BIOME_PAD]>,
+    biomes: [u8; BIOME_PAD * BIOME_PAD],
     pots: Vec<(u16, u8)>,
 }
 
 fn load_pots(out: &mut Vec<(u16, u8)>, world: &World, pos: SectionPos) {
     let size = SECTION_SIZE as i32;
-    for (at, contents) in world.tiles.flower_pots() {
+    for (at, contents) in world
+        .tiles
+        .flower_pots_in_column(ColumnPos { x: pos.x, z: pos.z })
+    {
         let local = [
             at[0] - pos.x * size,
             at[1] - pos.y * size,
@@ -551,33 +554,110 @@ fn load_pots(out: &mut Vec<(u16, u8)>, world: &World, pos: SectionPos) {
             out.push((cell as u16, contents));
         }
     }
+    out.sort_unstable_by_key(|(cell, _)| *cell);
 }
 
-pub fn snapshot_section(world: &World, pos: SectionPos) -> Option<SectionSnapshot> {
-    world.section(pos).filter(|s| !s.is_empty())?;
-    let around = std::array::from_fn(|slot| {
+pub(crate) enum SnapshotResult {
+    MissingNeighbours,
+    Empty,
+    Ready(Box<SectionSnapshot>),
+}
+
+fn columns_around<'a>(
+    world: &'a World,
+    pos: ColumnPos,
+    center: Option<&'a Column>,
+) -> [Option<&'a Column>; 9] {
+    std::array::from_fn(|slot| {
+        if slot == 4 {
+            return center;
+        }
         let slot = slot as i32;
-        world
-            .section(SectionPos {
-                x: pos.x + slot % 3 - 1,
-                y: pos.y + slot / 9 - 1,
-                z: pos.z + slot / 3 % 3 - 1,
-            })
-            .cloned()
+        world.column(ColumnPos {
+            x: pos.x + slot % 3 - 1,
+            z: pos.z + slot / 3 % 3 - 1,
+        })
+    })
+}
+
+fn build_snapshot(
+    world: &World,
+    pos: SectionPos,
+    columns: [Option<&Column>; 9],
+    center: &Section,
+) -> SectionSnapshot {
+    let around = std::array::from_fn(|slot| {
+        if slot == 13 {
+            return Some(center.clone());
+        }
+        let slot = slot as i32;
+        let column = columns[((slot / 3 % 3) * 3 + slot % 3) as usize]?;
+        let y = usize::try_from(pos.y + slot / 9 - 1).ok()?;
+        column.sections.get(y)?.clone()
     });
-    let mut biomes = Box::new([mako_world::biome::PLAINS; BIOME_PAD * BIOME_PAD]);
-    load_biomes(&mut biomes, world, pos);
+    let mut biomes = [mako_world::biome::PLAINS; BIOME_PAD * BIOME_PAD];
+    load_biomes(&mut biomes, &columns);
     let mut pots = Vec::new();
     load_pots(&mut pots, world, pos);
     let shaded = shaded_border(world, pos, &around);
-    Some(SectionSnapshot {
+    SectionSnapshot {
         pos,
         around,
         outside: world.default_sky_light() << 4,
         shaded,
         biomes,
         pots,
-    })
+    }
+}
+
+pub(crate) fn snapshot_section_for_queue(
+    world: &World,
+    pos: SectionPos,
+    require_neighbours: bool,
+) -> SnapshotResult {
+    let column_pos = ColumnPos { x: pos.x, z: pos.z };
+    let center_column = world.column(column_pos);
+    if require_neighbours {
+        let columns = columns_around(world, column_pos, center_column);
+        if columns.iter().any(Option::is_none) {
+            return SnapshotResult::MissingNeighbours;
+        }
+        let Some(center_y) = usize::try_from(pos.y).ok() else {
+            return SnapshotResult::Empty;
+        };
+        let Some(center) = columns[4]
+            .and_then(|column| column.sections.get(center_y))
+            .and_then(Option::as_ref)
+            .filter(|section| !section.is_empty())
+        else {
+            return SnapshotResult::Empty;
+        };
+        SnapshotResult::Ready(Box::new(build_snapshot(world, pos, columns, center)))
+    } else {
+        let Some(center_column) = center_column else {
+            return SnapshotResult::Empty;
+        };
+        let Some(center_y) = usize::try_from(pos.y).ok() else {
+            return SnapshotResult::Empty;
+        };
+        let Some(center) = center_column
+            .sections
+            .get(center_y)
+            .and_then(Option::as_ref)
+            .filter(|section| !section.is_empty())
+        else {
+            return SnapshotResult::Empty;
+        };
+        let columns = columns_around(world, column_pos, Some(center_column));
+        SnapshotResult::Ready(Box::new(build_snapshot(world, pos, columns, center)))
+    }
+}
+
+pub fn snapshot_section(world: &World, pos: SectionPos) -> Option<SectionSnapshot> {
+    match snapshot_section_for_queue(world, pos, false) {
+        SnapshotResult::Ready(snapshot) => Some(*snapshot),
+        SnapshotResult::MissingNeighbours | SnapshotResult::Empty => None,
+    }
 }
 
 /// The border cells inside absent sections, lit like the real client lights them. `None` when
@@ -627,18 +707,9 @@ fn shaded_border(
     map
 }
 
-fn load_biomes(out: &mut [u8; BIOME_PAD * BIOME_PAD], world: &World, pos: SectionPos) {
-    let mut around: [Option<&[u8; 256]>; 9] = [None; 9];
-    for dz in -1..=1i32 {
-        for dx in -1..=1i32 {
-            around[((dz + 1) * 3 + dx + 1) as usize] = world
-                .column(ColumnPos {
-                    x: pos.x + dx,
-                    z: pos.z + dz,
-                })
-                .and_then(|column| column.biomes.as_deref());
-        }
-    }
+fn load_biomes(out: &mut [u8; BIOME_PAD * BIOME_PAD], columns: &[Option<&Column>; 9]) {
+    let around: [Option<&[u8; 256]>; 9] =
+        std::array::from_fn(|i| columns[i].and_then(|column| column.biomes.as_deref()));
     let side = |a: usize| match a {
         0 => (0usize, SECTION_SIZE - 1),
         a if a > SECTION_SIZE => (2, 0),
@@ -852,9 +923,8 @@ impl Mesher {
                                 section.z * SECTION_SIZE as i32 + z as i32,
                             ];
                             let model = set.resolve(state, world_pos, neighbour, || {
-                                pots.iter()
-                                    .find(|(cell, _)| usize::from(*cell) == i)
-                                    .map_or(0, |(_, contents)| *contents)
+                                pots.binary_search_by_key(&(i as u16), |(cell, _)| *cell)
+                                    .map_or(0, |index| pots[index].1)
                             });
                             if let Some(model) = model {
                                 let pass = if model.translucent {
@@ -1431,6 +1501,25 @@ mod tests {
 
     fn fields(m: &SectionMesh) -> Vec<VertexFields> {
         m.vertices.iter().map(|v| v.unpack()).collect()
+    }
+
+    #[test]
+    fn snapshot_uses_the_correct_nine_neighbour_columns() {
+        let mut w = world();
+        for z in -1..=1 {
+            for x in -1..=1 {
+                let id = ((z + 1) * 3 + x + 1) as u16 + 1;
+                w.set_block(x * 16 + 1, 1, z * 16 + 1, BlockState::new(id, 0));
+            }
+        }
+        let snapshot = snapshot_section(&w, SectionPos { x: 0, y: 0, z: 0 }).unwrap();
+        for slot in 9..18 {
+            let x = slot % 3;
+            let z = slot / 3 % 3;
+            let id = (z * 3 + x + 1) as u16;
+            let section = snapshot.around[slot].as_ref().unwrap();
+            assert_eq!(section.get(1, 1, 1), BlockState::new(id, 0));
+        }
     }
 
     #[test]
@@ -2860,6 +2949,30 @@ mod tests {
         w.tiles
             .set_data([3, 3, 3], mako_world::TileData::FlowerPot { contents: 0 });
         assert_eq!(max_height(&mesh_models(&w)), base);
+    }
+
+    #[test]
+    fn flower_pot_contents_are_sorted_for_binary_search() {
+        let mut w = world();
+        for (at, contents) in [([5, 3, 3], 1), ([3, 3, 3], 0), ([4, 3, 3], 2)] {
+            w.set_block(at[0], at[1], at[2], BlockState::new(140, 0));
+            w.tiles
+                .set_data(at, mako_world::TileData::FlowerPot { contents });
+        }
+        let mut pots = Vec::new();
+        load_pots(&mut pots, &w, SectionPos { x: 0, y: 0, z: 0 });
+        let expected = vec![
+            (pad_index(3, 3, 3) as u16, 0),
+            (pad_index(4, 3, 3) as u16, 2),
+            (pad_index(5, 3, 3) as u16, 1),
+        ];
+        assert_eq!(pots, expected);
+        for (cell, contents) in expected {
+            let found = pots
+                .binary_search_by_key(&cell, |(cell, _)| *cell)
+                .map(|index| pots[index].1);
+            assert_eq!(found, Ok(contents));
+        }
     }
 
     #[test]

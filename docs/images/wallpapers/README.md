@@ -1,12 +1,12 @@
 # Wallpapers
 
-Each wallpaper is an opaque WebP (Graphite and Sakura are 3840 × 2160, Autumn and Winter are 1672 × 941). Open a name below for the full-size image.
+Each wallpaper is an opaque WebP (Ender, Autumn and Sakura are 1472 × 828; Winter is 1470 × 824). Open a name below for the full-size image.
 
 | Wallpaper | Theme | Scene |
 | --- | --- | --- |
-| [Graphite](graphite.webp) | Default (dark) | Slate peaks and a still alpine tarn |
-| [Sakura](sakura.webp) | Sakura | Spring blossoms beside a blue-green lake |
-| [Autumn](autumn.webp) | Autumn | Maple leaves and ferns above a river valley at sunset |
+| [Ender](ender.webp) | Default | End dimension with Endermen and a purple sky |
+| [Autumn](autumn.webp) | Autumn | Orange autumn forest reflected in a lake |
+| [Sakura](sakura.webp) | Sakura | Pink cherry blossom forest reflected in a lake |
 | [Winter](winter.webp) | Winter | Snowy peaks at sunrise over a frozen lake |
 
-Graphite and Sakura were made by the founder for Mako Client. Autumn and Winter were provided by the founder on 2026-12-02.
+Ender, Autumn, Sakura and Winter wallpapers were provided by the Fired Client owner.

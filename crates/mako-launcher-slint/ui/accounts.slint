@@ -29,6 +29,7 @@ export global AccountState {
     in property <bool> canceling;
     in property <string> user-code;
     in property <string> verification;
+    in-out property <string> offline-name;
 
     in-out property <bool> menu-open;
     in-out property <bool> dialog-open;
@@ -40,6 +41,7 @@ export global AccountState {
     callback switch-account(string);
     callback remove-account(string);
     callback add-account();
+    callback add-offline-account(string);
 }
 
 component Icon inherits Path {
@@ -264,7 +266,7 @@ component MicrosoftButton inherits Rectangle {
     height: 2.5 * Theme.rem;
     width: row.preferred-width;
     border-radius: 6px;
-    background: touch.has-hover && root.enabled ? #3b3b3b : #2f2f2f;
+    background: touch.has-hover && root.enabled ? Theme.accent-hover : Theme.accent-deep;
     opacity: root.enabled ? 1 : 0.7;
     animate background { duration: Theme.fast; }
     accessible-role: button;
@@ -367,8 +369,14 @@ export component SignInDialog inherits Rectangle {
                 HorizontalLayout {
                     height: 2.5 * Theme.rem;
 
+                    Image {
+                        width: 2 * Theme.rem;
+                        height: 2 * Theme.rem;
+                        source: @image-url("../../../launcher/assets/mark.svg");
+                        image-fit: contain;
+                    }
                     Text {
-                        text: "Sign in";
+                        text: "Sign in to Icy Client";
                         color: Theme.text;
                         font-size: 1.125 * Theme.rem;
                         font-weight: Theme.semibold;
@@ -427,20 +435,40 @@ export component SignInDialog inherits Rectangle {
                     }
                 }
 
+                Text {
+                    text: "Or use an offline account (single-player and offline-mode servers only).";
+                    color: Theme.soft;
+                    font-size: 0.8125 * Theme.rem;
+                    wrap: word-wrap;
+                }
+
+                Text {
+                    text: "Minecraft nickname";
+                    color: Theme.soft;
+                    font-size: 0.8125 * Theme.rem;
+                }
+
+                TextInput {
+                    text <=> AccountState.offline-name;
+                    width: 100%;
+                }
+
                 HorizontalLayout {
                     spacing: Theme.rem;
                     alignment: start;
                     height: 2.5 * Theme.rem;
+
+                    TextAction {
+                        label: "Use offline account";
+                        enabled: AccountState.offline-name != "" && !AccountState.busy;
+                        clicked => { AccountState.add-offline-account(AccountState.offline-name); }
+                    }
 
                     if !AccountState.waiting: MicrosoftButton {
                         label: AccountState.browser ? "Finish in your browser"
                             : AccountState.busy ? "Signing in…" : "Sign in with Microsoft";
                         enabled: !AccountState.busy && !AccountState.browser;
                         clicked => { AccountState.sign-in(); }
-                    }
-                    if !AccountState.waiting && !AccountState.busy && !AccountState.browser: TextAction {
-                        label: "Use a code instead";
-                        clicked => { AccountState.sign-in-link(); }
                     }
                     if AccountState.waiting || AccountState.browser: TextAction {
                         label: AccountState.canceling ? "Canceling…" : "Cancel";

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the Windows x64 Dev installer on Linux (x86_64-pc-windows-gnu, mingw-w64, NSIS).
 # Needs: rustup target x86_64-pc-windows-gnu, x86_64-w64-mingw32-gcc on PATH, makensis, cargo-tauri, python3.
-# Writes .local/launcher-windows/MakoClient-Dev-<version>-windows-x64-setup.exe and the portable zip.
+# Writes .local/launcher-windows/FiredClient-Dev-<version>-windows-x64-setup.exe and the portable zip.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -40,7 +40,7 @@ import json, os, sys
 client, path = sys.argv[1], sys.argv[2]
 config = {
     "bundle": {"active": True, "targets": ["nsis"], "resources": {client: "mako-client.exe"}},
-    "productName": "Mako Launcher Dev",
+    "productName": "Fired Client Dev",
     "identifier": "eu.makomc.launcher.dev",
 }
 config["app"] = json.loads(os.environ["TAURI_CONFIG"])["app"]

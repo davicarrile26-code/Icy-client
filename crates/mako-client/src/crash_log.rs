@@ -142,6 +142,8 @@ fn hide_host(text: &str, host: &str) -> String {
 
 fn clean(line: &str, hosts: &VecDeque<String>) -> String {
     let mut line = mako_auth::redact(line);
+    // Keep internal crate names out of the user-facing Icy Client crash report.
+    line = line.replace("mako_", "icy_");
     if let Some(at) = line.find(CONNECTING) {
         line.truncate(at + CONNECTING.len());
         line.push_str(HIDDEN_SERVER);
@@ -242,6 +244,14 @@ mod tests {
         let text = text_of("login failed access_token=ABC123&user=me\n");
         assert!(!text.contains("ABC123"));
         assert!(text.contains("[redacted]"));
+    }
+
+    #[test]
+    fn internal_mako_crate_names_are_presented_as_icy() {
+        let text = text_of("mako_client::startup mako_render::gpu\\n");
+        assert!(text.contains("icy_client::startup"));
+        assert!(text.contains("icy_render::gpu"));
+        assert!(!text.contains("mako_"));
     }
 
     #[test]

@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
@@ -133,7 +133,9 @@ struct Shared {
 
 pub struct LodWorkers {
     shared: Arc<Shared>,
-    results: Receiver<(TileKey, TileMesh)>,
+    source: Arc<dyn SurfaceSource>,
+    palette: Option<Arc<LodPalette>>,
+    results: Option<Receiver<(TileKey, TileMesh)>>,
     threads: Vec<JoinHandle<()>>,
 }
 
@@ -149,26 +151,39 @@ impl LodWorkers {
             build_nanos: AtomicU64::new(0),
             built: AtomicU64::new(0),
         });
-        let (sender, results) = channel();
-        let threads = (0..threads.max(1))
-            .filter_map(|index| {
-                let shared = shared.clone();
-                let source = source.clone();
-                let palette = palette.clone();
-                let sender = sender.clone();
-                std::thread::Builder::new()
-                    .name(format!("lod-{index}"))
-                    .spawn(move || {
-                        mako_sysmem::background::lower_current_thread();
-                        run_worker(&shared, source.as_ref(), palette.as_deref(), &sender);
-                    })
-                    .ok()
-            })
-            .collect();
+        // Keep completed meshes bounded if the render thread pauses or falls behind.
+        let (sender, results) = sync_channel(threads.max(1) * 2);
+        let mut workers = Vec::with_capacity(threads.max(1));
+        for index in 0..threads.max(1) {
+            let worker_shared = shared.clone();
+            let worker_source = source.clone();
+            let worker_palette = palette.clone();
+            let worker_sender = sender.clone();
+            match std::thread::Builder::new()
+                .name(format!("lod-{index}"))
+                .spawn(move || {
+                    mako_sysmem::background::lower_current_thread();
+                    run_worker(
+                        &worker_shared,
+                        worker_source.as_ref(),
+                        worker_palette.as_deref(),
+                        &worker_sender,
+                    );
+                }) {
+                Ok(worker) => workers.push(worker),
+                Err(error) => log::warn!("could not start LOD worker {index}: {error}"),
+            }
+        }
+        if workers.is_empty() {
+            log::warn!("no LOD worker threads could be started; building LOD tiles synchronously");
+        }
+        drop(sender);
         Self {
             shared,
-            results,
-            threads,
+            source,
+            palette,
+            results: Some(results),
+            threads: workers,
         }
     }
 
@@ -185,11 +200,53 @@ impl LodWorkers {
     }
 
     pub fn take(&self, limit: usize) -> Vec<(TileKey, TileMesh)> {
-        self.results.try_iter().take(limit).collect()
+        if self.threads.is_empty() {
+            return self.build_inline(limit);
+        }
+        self.results
+            .as_ref()
+            .map_or_else(Vec::new, |results| results.try_iter().take(limit).collect())
     }
 
     pub fn wait_for(&self, timeout: Duration) -> Option<(TileKey, TileMesh)> {
-        self.results.recv_timeout(timeout).ok()
+        if self.threads.is_empty() {
+            return self.build_inline(1).into_iter().next();
+        }
+        self.results.as_ref()?.recv_timeout(timeout).ok()
+    }
+
+    fn build_inline(&self, limit: usize) -> Vec<(TileKey, TileMesh)> {
+        let mut completed = Vec::with_capacity(limit);
+        for _ in 0..limit {
+            let key = {
+                let Ok(mut queue) = self.shared.queue.lock() else {
+                    break;
+                };
+                if queue.shutdown {
+                    break;
+                }
+                let Some(key) = queue.pending.pop_front() else {
+                    break;
+                };
+                queue.in_flight.insert(key);
+                key
+            };
+
+            let slot = mako_sysmem::background::slot();
+            let started = Instant::now();
+            let mesh = build_tile(&*self.source, self.palette.as_deref(), &key);
+            drop(slot);
+            self.shared
+                .build_nanos
+                .fetch_add(started.elapsed().as_nanos() as u64, Ordering::Relaxed);
+            self.shared.built.fetch_add(1, Ordering::Relaxed);
+
+            if let Ok(mut queue) = self.shared.queue.lock() {
+                queue.in_flight.remove(&key);
+            }
+            completed.push((key, mesh));
+        }
+        completed
     }
 
     pub fn idle(&self) -> bool {
@@ -215,6 +272,8 @@ impl Drop for LodWorkers {
             queue.pending.clear();
         }
         self.shared.wake.notify_all();
+        // Closing the receiver unblocks workers waiting to send into the bounded channel.
+        drop(self.results.take());
         for thread in self.threads.drain(..) {
             let _ = thread.join();
         }
@@ -225,7 +284,7 @@ fn run_worker(
     shared: &Shared,
     source: &dyn SurfaceSource,
     palette: Option<&LodPalette>,
-    sender: &Sender<(TileKey, TileMesh)>,
+    sender: &SyncSender<(TileKey, TileMesh)>,
 ) {
     loop {
         let key = {
@@ -358,6 +417,48 @@ mod tests {
                 canopy: None,
             }
         }
+    }
+
+    #[test]
+    fn tiles_are_built_inline_when_no_worker_thread_can_start() {
+        let shared = Arc::new(Shared {
+            queue: Mutex::new(Queue::default()),
+            wake: Condvar::new(),
+            build_nanos: AtomicU64::new(0),
+            built: AtomicU64::new(0),
+        });
+        let (_sender, results) = sync_channel(1);
+        let workers = LodWorkers {
+            shared,
+            source: Arc::new(Hills),
+            palette: None,
+            results: Some(results),
+            threads: Vec::new(),
+        };
+
+        workers.replace_queue(vec![key(0), key(1), key(2)]);
+        let completed = workers.take(2);
+
+        assert_eq!(completed.len(), 2);
+        assert_eq!(workers.built(), 2);
+        assert!(!workers.idle());
+        assert_eq!(workers.take(2).len(), 1);
+        assert!(workers.idle());
+    }
+
+    #[test]
+    fn dropping_workers_unblocks_a_full_result_channel() {
+        let workers = LodWorkers::spawn(Arc::new(Hills), None, 1);
+        workers.replace_queue((0..64).map(key).collect());
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while workers.built() < 3 && Instant::now() < deadline {
+            std::thread::yield_now();
+        }
+        assert!(
+            workers.built() >= 3,
+            "worker did not fill its result channel"
+        );
+        drop(workers);
     }
 
     #[test]

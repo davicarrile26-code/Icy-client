@@ -205,6 +205,26 @@ impl Tiles {
         })
     }
 
+    /// Flower pots belonging to one chunk column, using the existing column index.
+    pub fn flower_pots_in_column(
+        &self,
+        pos: ColumnPos,
+    ) -> impl Iterator<Item = ([i32; 3], u8)> + '_ {
+        self.by_column
+            .get(&pos)
+            .into_iter()
+            .flatten()
+            .filter_map(|at| {
+                let tile = self.tiles.get(at)?;
+                match &tile.data {
+                    TileData::FlowerPot { contents } if tile.kind == TileKind::FlowerPot => {
+                        Some((*at, *contents))
+                    }
+                    _ => None,
+                }
+            })
+    }
+
     pub fn lid(&self, at: [i32; 3]) -> Option<&Lid> {
         self.lids.get(&at)
     }
@@ -593,6 +613,32 @@ mod tests {
         assert_eq!(tiles.len(), 1);
         tiles.remove_column(ColumnPos { x: -1, z: 2 });
         assert!(tiles.is_empty());
+    }
+
+    #[test]
+    fn flower_pots_are_scoped_to_their_chunk_column() {
+        let mut tiles = Tiles::default();
+        let a = [17, 64, -3];
+        let b = [18, 64, -3];
+        let other = [-1, 64, 0];
+        tiles.set_block(a, BlockState::new(FLOWER_POT, 0));
+        tiles.set_data(a, TileData::FlowerPot { contents: 4 });
+        tiles.set_block(b, BlockState::new(FLOWER_POT, 0));
+        tiles.set_data(b, TileData::FlowerPot { contents: 7 });
+        tiles.set_block(other, BlockState::new(FLOWER_POT, 0));
+        tiles.set_data(other, TileData::FlowerPot { contents: 9 });
+
+        let mut found: Vec<_> = tiles
+            .flower_pots_in_column(ColumnPos { x: 1, z: -1 })
+            .collect();
+        found.sort_unstable_by_key(|(at, _)| *at);
+        assert_eq!(found, vec![(a, 4), (b, 7)]);
+        assert_eq!(
+            tiles
+                .flower_pots_in_column(ColumnPos { x: -1, z: 0 })
+                .collect::<Vec<_>>(),
+            vec![(other, 9)]
+        );
     }
 
     #[test]

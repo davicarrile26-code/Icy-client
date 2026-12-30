@@ -103,7 +103,7 @@ mod tests {
 
     #[test]
     fn the_chip_sits_in_the_top_right_corner() {
-        let chip = rect(427.0, 4.0, "Mako");
+        let chip = rect(427.0, 4.0, "Icy");
         assert_eq!(chip.y, 4.0);
         assert_eq!(chip.x + chip.w, 421.0);
         assert!(chip.contains((chip.x + 1.0, 7.0)));
@@ -112,6 +112,6 @@ mod tests {
 
     #[test]
     fn a_narrow_screen_keeps_the_chip_on_screen() {
-        assert_eq!(rect(20.0, 4.0, "Mako_Dev_Long_Name").x, 0.0);
+        assert_eq!(rect(20.0, 4.0, "Icy_Dev_Long_Name").x, 0.0);
     }
 }

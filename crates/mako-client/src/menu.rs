@@ -2290,8 +2290,8 @@ impl Menu {
                     mako_render::rgba(ink.color, 0.8)
                 });
                 let version = match self.version {
-                    ProtocolVersion::V1_8_9 => "Fired Client 1.8.9",
-                    ProtocolVersion::V1_21_11 => "Fired Client 1.21.11",
+                    ProtocolVersion::V1_8_9 => "Icy Client 1.8.9",
+                    ProtocolVersion::V1_21_11 => "Icy Client 1.21.11",
                 };
                 let note = "Not affiliated with Mojang or Microsoft";
                 let line = ui.line_height(NOTE_SIZE);
@@ -2497,7 +2497,7 @@ impl Menu {
                             }
                             AddStage::Browser => {
                                 line(ui, "Finish sign-in in your browser...", WHITE);
-                                line(ui, "Fired Client opened the Microsoft page.", GRAY);
+                                line(ui, "Icy Client opened the Microsoft page.", GRAY);
                             }
                             AddStage::Code {
                                 user_code,
@@ -2543,7 +2543,7 @@ impl Menu {
                         });
                         let (text, color) = match status {
                             AccountStatus::Loading => (
-                                Cow::Borrowed("Asking Fired Client for your accounts..."),
+                                Cow::Borrowed("Asking Icy Client for your accounts..."),
                                 GRAY,
                             ),
                             AccountStatus::Ready if hint => (

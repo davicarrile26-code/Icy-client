@@ -16,6 +16,12 @@ pub struct Entry {
     pub name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub skin: Option<String>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub offline: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 fn valid_skin(hash: &str) -> bool {
@@ -55,11 +61,20 @@ impl Roster {
     }
 
     pub fn add(&mut self, uuid: &str, name: &str) -> bool {
+        self.add_with_type(uuid, name, false)
+    }
+
+    pub fn add_offline(&mut self, uuid: &str, name: &str) -> bool {
+        self.add_with_type(uuid, name, true)
+    }
+
+    fn add_with_type(&mut self, uuid: &str, name: &str, offline: bool) -> bool {
         if !valid_profile_id(uuid) || name.len() > MAX_NAME_BYTES {
             return false;
         }
         if let Some(entry) = self.entries.iter_mut().find(|entry| entry.uuid == uuid) {
             entry.name = name.to_string();
+            entry.offline = offline;
         } else if self.entries.len() >= MAX_ACCOUNTS {
             return false;
         } else {
@@ -67,6 +82,7 @@ impl Roster {
                 uuid: uuid.to_string(),
                 name: name.to_string(),
                 skin: None,
+                offline,
             });
         }
         self.active = Some(uuid.to_string());

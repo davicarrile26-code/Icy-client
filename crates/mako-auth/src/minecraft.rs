@@ -197,7 +197,7 @@ pub(crate) mod tests {
 
     pub fn chain_server(chain: Chain) -> MockServer {
         MockServer::start(move |request: &Request| match request.path.as_str() {
-            "/oauth2/v2.0/token" => json(
+            "/oauth20_token.srf" => json(
                 200,
                 json!({"access_token": "MS-ACCESS-2", "refresh_token": "MS-REFRESH-2"}),
             ),

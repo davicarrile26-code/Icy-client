@@ -146,7 +146,7 @@ use crate::widgets::Field;
 use crate::widgets::Rect;
 use mako_import::HintState;
 
-const TITLE: &str = "Mako Client";
+const TITLE: &str = "Icy Client";
 const SMOKE_FRAMES: u32 = 120;
 const BENCHMARK_SHOT_FRAMES: u32 = 120;
 const MAX_HEALTH: f32 = 20.0;
@@ -2371,7 +2371,7 @@ impl App {
                     .mod_menu
                     .profile_server_joined(&address, &mut self.mods)
                 {
-                    self.local_chat(&format!("Mako profile {name} for this server."));
+                    self.local_chat(&format!("Icy profile {name} for this server."));
                 }
                 if let Some(note) = self.net.as_ref().and_then(NetSession::recording_start_note) {
                     self.recording_chat(&note);
@@ -2792,7 +2792,7 @@ impl App {
     }
 
     fn recording_chat(&mut self, note: &str) {
-        let line = format!("\u{a7}e[Mako]\u{a7}r {note}");
+        let line = format!("\u{a7}e[Icy]\u{a7}r {note}");
         self.hud.push_chat(
             chat::legacy(&line, mako_render::rgb(0xffffff)),
             1,
@@ -2845,7 +2845,7 @@ impl App {
         self.tab_completion.reset();
         self.containers.reset();
         self.container_shown = false;
-        teardown::drop_later(std::mem::replace(&mut self.world, World::new()));
+        teardown::drop_world_later(std::mem::replace(&mut self.world, World::new()));
         self.mesh_queue.clear();
         self.sim = Sim::new();
         self.cinematic = Default::default();
@@ -7899,7 +7899,7 @@ impl App {
         }
         let ui = &self.hud.server_ui;
         let local = ui.local_name();
-        // The own tag is a Mako setting, so team name-tag rules (Hypixel hides tags with "never")
+        // The own tag is a client setting, so team name-tag rules (Hypixel hides tags with "never")
         // do not apply, and it does not wait for the player list entry.
         let Some(tag) = ui.tags.own() else {
             return;

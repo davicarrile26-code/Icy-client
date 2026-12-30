@@ -1,5 +1,6 @@
 use std::time::{Duration, Instant};
 
+use reqwest::Url;
 use serde::Deserialize;
 
 use crate::{Auth, AuthError, BrowserSignIn, Secret, valid_token};
@@ -68,28 +69,29 @@ impl Auth {
         if cancelled() {
             return Err(AuthError::Cancelled);
         }
-        let url = format!("{}/token", self.endpoints().microsoft);
+        let url = format!("{}/oauth20_token.srf", self.endpoints().microsoft_legacy);
         let reply = self.send(self.http().post(url).form(&[
             ("grant_type", "authorization_code"),
             ("client_id", client_id),
             ("code", code.expose()),
             ("redirect_uri", sign_in.redirect_uri()),
-            ("code_verifier", sign_in.verifier()),
-            ("scope", SCOPE),
         ]))?;
         if reply.status.is_success() {
             return tokens(&reply.json(SERVICE)?);
         }
-        Err(AuthError::BrowserUnavailable)
+        Err(AuthError::Status {
+            service: SERVICE,
+            status: reply.status.as_u16(),
+        })
     }
 
     pub fn start_device_code(&self, client_id: &str) -> Result<DeviceCode, AuthError> {
-        let url = format!("{}/devicecode", self.endpoints().microsoft);
-        let reply = self.send(
-            self.http()
-                .post(url)
-                .form(&[("client_id", client_id), ("scope", SCOPE)]),
-        )?;
+        let url = format!("{}/oauth20_connect.srf", self.endpoints().microsoft_legacy);
+        let reply = self.send(self.http().post(url).form(&[
+            ("client_id", client_id),
+            ("scope", SCOPE),
+            ("response_type", "device_code"),
+        ]))?;
         if !reply.status.is_success() {
             return Err(AuthError::Status {
                 service: SERVICE,
@@ -98,14 +100,35 @@ impl Auth {
         }
         let code: DeviceCodeReply = reply.json(SERVICE)?;
         if !readable(&code.user_code, 32)
+            || !code
+                .user_code
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
             || !readable(&code.verification_uri, 256)
             || !valid_token(code.device_code.expose())
         {
             return Err(AuthError::Unexpected(SERVICE));
         }
+        // Microsoft returns https://www.microsoft.com/link. Add the one-time code
+        // using the documented OTC query parameter so the browser opens the right
+        // verification page with the code prefilled.
+        let mut verification_url =
+            Url::parse(&code.verification_uri).map_err(|_| AuthError::Unexpected(SERVICE))?;
+        if verification_url.scheme() != "https"
+            || !matches!(
+                verification_url.host_str(),
+                Some("microsoft.com" | "www.microsoft.com")
+            )
+        {
+            return Err(AuthError::Unexpected(SERVICE));
+        }
+        verification_url
+            .query_pairs_mut()
+            .append_pair("otc", &code.user_code);
+        let verification_uri = verification_url.to_string();
         Ok(DeviceCode {
             user_code: code.user_code,
-            verification_uri: code.verification_uri,
+            verification_uri,
             expires_in: Duration::from_secs(code.expires_in).min(MAX_LIFETIME),
             interval: Duration::from_secs(code.interval.unwrap_or(5)).min(MAX_INTERVAL),
             device_code: code.device_code,
@@ -113,7 +136,7 @@ impl Auth {
     }
 
     pub fn poll_device_code(&self, client_id: &str, code: &DeviceCode) -> Result<Poll, AuthError> {
-        let url = format!("{}/token", self.endpoints().microsoft);
+        let url = format!("{}/oauth20_token.srf", self.endpoints().microsoft_legacy);
         let reply = self.send(self.http().post(url).form(&[
             ("grant_type", "urn:ietf:params:oauth:grant-type:device_code"),
             ("client_id", client_id),
@@ -125,7 +148,7 @@ impl Auth {
         match reply.json::<ErrorReply>(SERVICE)?.error.as_str() {
             "authorization_pending" => Ok(Poll::Pending),
             "slow_down" => Ok(Poll::SlowDown),
-            "authorization_declined" => Err(AuthError::Declined),
+            "authorization_declined" | "access_denied" => Err(AuthError::Declined),
             "expired_token" | "bad_verification_code" => Err(AuthError::CodeExpired),
             _ => Err(AuthError::Status {
                 service: SERVICE,
@@ -169,7 +192,7 @@ impl Auth {
         client_id: &str,
         refresh_token: &Secret,
     ) -> Result<MicrosoftTokens, AuthError> {
-        let url = format!("{}/token", self.endpoints().microsoft);
+        let url = format!("{}/oauth20_token.srf", self.endpoints().microsoft_legacy);
         let reply = self.send(self.http().post(url).form(&[
             ("grant_type", "refresh_token"),
             ("client_id", client_id),
@@ -212,7 +235,7 @@ pub(crate) mod tests {
     use crate::Endpoints;
     use crate::mock::{MockServer, json};
 
-    pub const CLIENT: &str = "da60a994-91b6-429f-b875-ae0dbd7a5baa";
+    pub const CLIENT: &str = "00000000402b5328";
 
     pub fn auth(server: &MockServer) -> Auth {
         Auth::new(Endpoints::local(&server.base)).unwrap()
@@ -237,12 +260,17 @@ pub(crate) mod tests {
         let polls = Arc::new(AtomicUsize::new(0));
         let counter = polls.clone();
         let server = MockServer::start(move |request| match request.path.as_str() {
-            "/oauth2/v2.0/devicecode" => {
+            "/oauth20_connect.srf" => {
                 assert_eq!(request.form("client_id").as_deref(), Some(CLIENT));
                 assert_eq!(request.form("scope").as_deref(), Some(SCOPE));
+                assert_eq!(
+                    request.form("response_type").as_deref(),
+                    Some("device_code")
+                );
                 device_reply(0)
             }
-            "/oauth2/v2.0/token" => {
+            "/oauth20_token.srf" => {
+                assert_eq!(request.form("client_id").as_deref(), Some(CLIENT));
                 assert_eq!(
                     request.form("grant_type").as_deref(),
                     Some("urn:ietf:params:oauth:grant-type:device_code")
@@ -262,7 +290,10 @@ pub(crate) mod tests {
         let auth = auth(&server);
         let code = auth.start_device_code(CLIENT).unwrap();
         assert_eq!(code.user_code, "ABCD-1234");
-        assert_eq!(code.verification_uri, "https://www.microsoft.com/link");
+        assert_eq!(
+            code.verification_uri,
+            "https://www.microsoft.com/link?otc=ABCD-1234"
+        );
         assert!(!format!("{code:?}").contains("DEVICE-CODE"));
         let tokens = auth.wait_for_device_code(CLIENT, &code, &|| false).unwrap();
         assert_eq!(tokens.access_token.expose(), "MS-ACCESS");
@@ -274,11 +305,12 @@ pub(crate) mod tests {
     fn device_code_errors_end_the_sign_in() {
         for (error, expected) in [
             ("authorization_declined", AuthError::Declined),
+            ("access_denied", AuthError::Declined),
             ("expired_token", AuthError::CodeExpired),
             ("bad_verification_code", AuthError::CodeExpired),
         ] {
             let server = MockServer::start(move |request| match request.path.as_str() {
-                "/oauth2/v2.0/devicecode" => device_reply(0),
+                "/oauth20_connect.srf" => device_reply(0),
                 _ => json(400, json!({"error": error})),
             });
             let auth = auth(&server);
@@ -289,7 +321,7 @@ pub(crate) mod tests {
             );
         }
         let server = MockServer::start(|request| match request.path.as_str() {
-            "/oauth2/v2.0/devicecode" => device_reply(0),
+            "/oauth20_connect.srf" => device_reply(0),
             _ => json(400, json!({"error": "slow_down"})),
         });
         let auth = auth(&server);
@@ -340,6 +372,7 @@ pub(crate) mod tests {
         let server = MockServer::start(|request| {
             assert_eq!(request.form("grant_type").as_deref(), Some("refresh_token"));
             assert_eq!(request.form("scope").as_deref(), Some(SCOPE));
+            assert_eq!(request.path, "/oauth20_token.srf");
             if request.form("refresh_token").as_deref() == Some("OLD") {
                 json(
                     200,
