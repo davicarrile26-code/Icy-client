@@ -21,7 +21,7 @@ component Brand inherits Rectangle {
     property <length> logo-height: 2.5 * Theme.rem;
     property <length> logo-width: min(8.5 * Theme.rem, root.logo-height * ThemeArt.logo.width / max(1, ThemeArt.logo.height));
     property <length> shown-width: ThemeArt.has-logo ? root.logo-width : root.mark-width;
-    width: root.shown-width + gap.width + fired.preferred-width + client.preferred-width;
+    width: root.shown-width + gap.width + icy.preferred-width + client.preferred-width;
     accessible-role: button;
     accessible-label: "Icy Client home";
     accessible-action-default => { root.clicked(); }
@@ -48,7 +48,7 @@ component Brand inherits Rectangle {
         width: 0.875 * Theme.rem;
     }
 
-    fired := Text {
+    icy := Text {
         x: gap.x + gap.width;
         y: (root.height - self.height) / 2 + 1px;
         height: Theme.rem;
@@ -62,9 +62,9 @@ component Brand inherits Rectangle {
     }
 
     client := Text {
-        x: fired.x + fired.preferred-width;
-        y: fired.y;
-        height: fired.height;
+        x: icy.x + icy.preferred-width;
+        y: icy.y;
+        height: icy.height;
         text: "CLIENT";
         // Like the BETA badge: the accent where it reads on the bar.
         color: ThemeArt.behind && !ThemeArt.badge-reads ? ThemeArt.bar.text : Theme.accent-bright;
