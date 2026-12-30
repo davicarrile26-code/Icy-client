@@ -7899,7 +7899,7 @@ impl App {
         }
         let ui = &self.hud.server_ui;
         let local = ui.local_name();
-        // The own tag is a Mako setting, so team name-tag rules (Hypixel hides tags with "never")
+        // The own tag is a client setting, so team name-tag rules (Hypixel hides tags with "never")
         // do not apply, and it does not wait for the player list entry.
         let Some(tag) = ui.tags.own() else {
             return;
